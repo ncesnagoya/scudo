@@ -1,0 +1,3 @@
+[submodule "in-toto"]
+	path = in-toto
+	url = git@www.nces.i.nagoya-u.ac.jp:autosec/in-toto/demo.git
