@@ -20,6 +20,20 @@ git branch -M main
 git push -uf origin main
 ```
 
+## Clone this repository
+
+This repository includes git submodules. To clone the repository with all its submodules, use the following command:
+
+```
+git clone --recursive git@www.nces.i.nagoya-u.ac.jp:autosec/scudo.git
+```
+
+If you have already cloned the repository without the `--recursive` option, you can fetch the submodules using:
+
+```
+git submodule update --init --recursive
+```
+
 ## Integrate with your tools
 
 - [ ] [Set up project integrations](https://www.nces.i.nagoya-u.ac.jp/gitlab/autosec/scudo/-/settings/integrations)
