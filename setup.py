@@ -19,9 +19,13 @@ setup(
         'pynacl>=1.5.0',
         'pyasn1==0.4.4',
         'pycryptodome==3.20.0',
-        'in-toto==3.0.0'
+        'in-toto==3.0.0',
+        'iso8601',
+        'tuf',
+        'six',
+        # 'canonicaljson'
     ],
-    # install_requires = ['iso8601', 'tuf', 'six', 'canonicaljson'],
+    # install_requires = [],
     test_suite="tests.runtests",
 
     classifiers=[

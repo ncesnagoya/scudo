@@ -1,0 +1,28 @@
+[2025-04-25 02:05:22,958 UTC] [tuf] [DEBUG] [add_console_handler:323@log.py]
+Added a console handler.
+
+[2025-04-25 02:05:24,839 UTC] [tuf] [DEBUG] [remove_console_handler:357@log.py]
+Removed a console handler.
+
+[2025-04-25 02:05:24,851 UTC] [tuf] [WARNING] [remove_console_handler:360@log.py]
+We do not have a console handler.
+
+[2025-04-25 02:08:26,656 UTC] [tuf.hash] [DEBUG] [<module>:63@hash.py]
+Pycrypto hash algorithms could not be imported.  Supported libraries: ['hashlib', 'pycrypto']
+
+[2025-04-25 02:08:26,757 UTC] [tuf] [DEBUG] [add_console_handler:323@log.py]
+Added a console handler.
+
+[2025-04-25 02:08:26,757 UTC] [tuf.repository_tool] [WARNING] [<module>:106@repository_tool.py]
+Warning: The repository and developer tools require additional libraries, which can be installed as follows:
+ $ pip install tuf[tools]
+
+[2025-04-25 02:08:26,808 UTC] [tuf.test_hash] [WARNING] [<module>:46@test_hash.py]
+Not testing pycrypto: could not be imported.
+
+[2025-04-25 02:08:26,922 UTC] [tuf] [DEBUG] [remove_console_handler:357@log.py]
+Removed a console handler.
+
+[2025-04-25 02:08:26,931 UTC] [tuf] [WARNING] [remove_console_handler:360@log.py]
+We do not have a console handler.
+

@@ -5,8 +5,8 @@ __pycache__/
 .vscode/
 .github
 
-*.link
-*.layout
+.link
+.layout
 .coverage
 test/report.html
 
@@ -15,3 +15,5 @@ develop_repository/link_metadata/
 *.link
 
 test/log/
+
+data.json
