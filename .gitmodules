@@ -3,5 +3,5 @@
 	url = git@www.nces.i.nagoya-u.ac.jp:autosec/in-toto/demo.git
 [submodule "uptane"]
 	path = uptane
-	url = https://github.com/ncesnagoya/obsolete-reference-implementation.git
-	branch = uptane-demo-tutorial
+	url = git@github.com:ncesnagoya/obsolete-reference-implementation.git
+	branch = scudo-uptane
