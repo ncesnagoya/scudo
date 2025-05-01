@@ -1,6 +1,6 @@
 [submodule "uptane"]
 	path = uptane
-	url = git@github.com/ncesnagoya/obsolete-reference-implementation.git
+	url = git@github.com:ncesnagoya/obsolete-reference-implementation.git
 	branch = scudo-uptane
 [submodule "in-toto"]
 	path = in-toto
