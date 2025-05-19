@@ -17,8 +17,6 @@ test/log/
 
 data.json
 
-oem_repo/director
-oem_repo/imagerepo
 */final_product/
 in-toto/develop_repository/
 in-toto/final_product/
