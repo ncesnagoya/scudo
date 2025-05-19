@@ -10,13 +10,13 @@ __pycache__/
 .coverage
 test/report.html
 
-develop_repository/
+# develop_repository/
 *.link
 
 test/log/
 
 data.json
 
-*/final_product/
-in-toto/develop_repository/
-in-toto/final_product/
+# */final_product/
+# in-toto/develop_repository/
+# in-toto/final_product/
