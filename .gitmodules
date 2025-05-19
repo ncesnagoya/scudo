@@ -2,3 +2,7 @@
 	path = in_toto
 	url = git@www.nces.i.nagoya-u.ac.jp:autosec/in-toto/in-toto.git
 	branch = scudo_intoto
+[submodule "uptane"]
+	path = uptane
+	url = git@github.com:ncesnagoya/obsolete-reference-implementation.git
+	branch = scudo-uptane
