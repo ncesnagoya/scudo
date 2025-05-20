@@ -21,7 +21,8 @@ data.json
 # in-toto/develop_repository/
 # in-toto/final_product/
 
-# director用.gitignore
+# vehicle用.gitignore
 in_toto/
 suppliers_repo/
 imagerepo/
+director/
