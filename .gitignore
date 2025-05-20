@@ -21,8 +21,8 @@ data.json
 # in-toto/develop_repository/
 # in-toto/final_product/
 
-# vehicle用.gitignore
-in_toto/
-suppliers_repo/
-imagerepo/
-director/
+# scudo_demo用.gitignore
+# in_toto/
+# suppliers_repo/
+# imagerepo/
+# director/
