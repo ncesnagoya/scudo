@@ -1,13 +1,11 @@
 """
-run_demo.py
-サプライチェーンのデモを実行する
-（venv上で実行）
-実行ディレクトリ：~/demo
+run_intoto.py
+実行ディレクトリ : scudo/in_toto/demo/
 実行コマンド：
     通常実行：
-        python3 run_demo.py
+        python3 run_intoto.py
     リセット：
-        python3 run_demo.py -c
+        python3 rrun_intoto.py -c
 
 """
 import os
@@ -15,7 +13,7 @@ import sys
 import shlex
 import subprocess
 import argparse
-from shutil import rmtree, copyfile
+from shutil import rmtree, copyfile, copytree
 
 NO_PROMPT = False
 LAYOUT_PATH = "create_layout.py"
@@ -25,38 +23,46 @@ VERIFICATION_KEY = ["../owner_ecu01/ecu01.pub"]
 
 def supply_chain():
     print("\n◎  Layout file作成")
+    os.chdir("in_toto/demo/")
     print(LAYOUT_PATH)
     create_layout(LAYOUT_PATH)
+    os.chdir("../../")
 
     print("\n◎  サプライチェーンの実行")
-    os.chdir("develop_repository")
-    print("~/demo/develop_repository上で実行する: (current dir) ", os.getcwd())
+    # os.chdir("suppliers_repo")
+    # print("~/demo/suppliers_repo上で実行する: (current dir) ", os.getcwd())
 
     # Step code
     print("\n◎  Step code")
-    code_cmd = ("python3 ../functionary.py"
+    code_cmd = ("python3 in_toto/demo/functionary.py"
                 " --step-name code"
-                " --layout ../owner_ecu01/root.layout"
-                " --verification-keys ../owner_ecu01/ecu01.pub"
-                " --signing-key ../functionary_code/code"
-                " --link-dir link_metadata"
-                " --metadata-directory link_metadata"
+                " --layout suppliers_repo/layout_file/root.layout"
+                " --verification-keys suppliers_repo/layout_file/ecu01.pub"
+                " --signing-key in_toto/demo/functionary_code/code"
+                " --link-dir suppliers_repo/link_metadata"
+                " --metadata-directory suppliers_repo/link_metadata"
                 " --use-dsse"
+                " --lstrip-paths suppliers_repo"
+                " --base-path suppliers_repo"
                 )
     print(code_cmd, "\n")
     subprocess.run(shlex.split(code_cmd),
+                   stdout=subprocess.DEVNULL,
+                   stderr=subprocess.DEVNULL,
                    check=True, capture_output=False, text=True)
 
     # Step build
     print("\n◎  Step build")
-    build_cmd = ("python3 ../functionary.py"
+    build_cmd = ("python3 in_toto/demo/functionary.py"
                  " --step-name build"
-                 " --layout ../owner_ecu01/root.layout"
-                 " --verification-keys ../owner_ecu01/ecu01.pub"
-                 " --signing-key ../functionary_build/build"
-                 " --link-dir link_metadata"
-                 " --metadata-directory link_metadata"
+                 " --layout suppliers_repo/layout_file/root.layout"
+                 " --verification-keys suppliers_repo/layout_file/ecu01.pub"
+                 " --signing-key in_toto/demo/functionary_build/build"
+                 " --link-dir suppliers_repo/link_metadata"
+                 " --metadata-directory suppliers_repo/link_metadata"
                  " --use-dsse"
+                 " --lstrip-paths suppliers_repo"
+                 " --base-path suppliers_repo"
                  )
     print(build_cmd, "\n")
     subprocess.run(shlex.split(build_cmd),
@@ -64,46 +70,40 @@ def supply_chain():
 
     # Step package
     print("\n◎  Step package")
-    package_cmd = ("python3 ../functionary.py"
+    package_cmd = ("python3 in_toto/demo/functionary.py"
                    " --step-name package"
-                   " --layout ../owner_ecu01/root.layout"
-                   " --verification-keys ../owner_ecu01/ecu01.pub"
-                   " --signing-key ../functionary_package/package"
-                   " --link-dir link_metadata"
-                   " --metadata-directory link_metadata"
+                   " --layout suppliers_repo/layout_file/root.layout"
+                   " --verification-keys suppliers_repo/layout_file/ecu01.pub"
+                   " --signing-key in_toto/demo/functionary_package/package"
+                   " --link-dir suppliers_repo/link_metadata"
+                   " --metadata-directory suppliers_repo/link_metadata"
                    " --use-dsse"
+                   " --lstrip-paths suppliers_repo"
+                   " --base-path suppliers_repo"
                    )
     print(package_cmd, "\n")
     subprocess.run(shlex.split(package_cmd),
                    check=True, capture_output=False, text=True)
 
     # final_product作成
-    print("\n◎  final product作成")
-    os.chdir("..")
-    copyfile("develop_repository/update.tar.gz",
-             "final_product/update.tar.gz")
-    copyfile("develop_repository/layout_file/root.layout",
-             "final_product/root.layout")
-    copyfile("develop_repository/link_metadata/package.e5619639.link",
-             "final_product/package.e5619639.link")
-    copyfile("owner_ecu01/ecu01.pub", "final_product/ecu01.pub")
-
-    os.chdir("final_product")
-    print(os.getcwd())
-    print("final product : ")
-    subprocess.run(["ls", "-R"], check=True, capture_output=False, text=True)
+    print("\n◎  final product作成とoem_repoへ格納")
+    subprocess.run(["bash", "suppliers_repo/create_finalproduct.sh"],
+                   check=True, capture_output=False, text=True)
+    copytree("suppliers_repo/final_product", "oem_repo/final_product_ecu01/")
 
     # Inspection untar
     print("\n◎  Inspection untar")
-    untar_cmd = ("python3 ../functionary.py"
+    os.chdir("oem_repo/final_product_ecu01")
+    untar_cmd = ("python3 ../../in_toto/demo/functionary.py"
                  " --step-name untar"
-                 " --layout ../owner_ecu01/root.layout"
-                 " --verification-keys ../owner_ecu01/ecu01.pub"
+                 " --layout root.layout"
+                 " --verification-keys ecu01.pub"
                  " --inspect"
                  )
     print(untar_cmd, "\n")
     subprocess.run(shlex.split(untar_cmd),
                    check=True, capture_output=False, text=True)
+    os.chdir("../..")
 
     return "検証完了"
 
@@ -117,7 +117,8 @@ def create_layout(creste_layout_path):
     print(create_layout_cmd)
     subprocess.run(shlex.split(create_layout_cmd),
                    check=True, capture_output=False, text=True)
-    copyfile("root.layout", "../develop_repository/layout_file/root.layout")
+
+    copyfile("root.layout", "../../../suppliers_repo/layout_file/root.layout")
     os.chdir("..")
 
 
@@ -173,39 +174,40 @@ def main():
 
     if args.clean:
         # src/update.cの書き換え
-        os.chdir("develop_repository")
+        print(os.getcwd())
+        os.chdir("suppliers_repo")
         reset_updatec_cmd = "bash src/resetscript.sh"
         print(reset_updatec_cmd)
         subprocess.run(shlex.split(reset_updatec_cmd),
                        check=True, capture_output=False, text=True)
 
-        os.chdir("..")
+        # os.chdir("..")
         print(os.getcwd())
         files_to_delete = [
-            "owner_ecu01/root.layout",
-            "develop_repository/link_metadata/code.210dcc50.link",
-            "develop_repository/link_metadata/build.be06db20.link",
-            "develop_repository/link_metadata/package.e5619639.link",
-            "develop_repository/layout_file/root.layout",
-            "develop_repository/update.tar.gz",
-            "develop_repository/final_product/ecu01.pub",
-            "develop_repository/final_product/root.layout",
-            "develop_repository/final_product/update.tar.gz",
-            "develop_repository/final_product/link_metadata",
-            "develop_repository/final_product/bin",
-            "develop_repository/final_product/oss_lib",
-            "develop_repository/final_product/untar.link",
-            "develop_repository/bin/update.out",
-            "develop_repository/obj/update.o",
+            "in_toto/demo/owner_ecu01/root.layout",
+            "link_metadata/code.210dcc50.link",
+            "link_metadata/build.be06db20.link",
+            "link_metadata/package.e5619639.link",
+            "layout_file/root.layout",
+            "update.tar.gz",
             "final_product/ecu01.pub",
-            "final_product/owner.pub",
-            "final_product/package.e5619639.link",
-            "final_product/build.be06db20.link",
             "final_product/root.layout",
             "final_product/update.tar.gz",
+            "final_product/link_metadata",
             "final_product/bin",
             "final_product/oss_lib",
-            "final_product/devil",
+            "final_product/untar.link",
+            "bin/update.out",
+            "obj/update.o",
+            "../oem_repo/final_product_ecu01",
+            # "final_product/owner.pub",
+            # "final_product/package.e5619639.link",
+            # "final_product/build.be06db20.link",
+            # "final_product/root.layout",
+            # "final_product/update.tar.gz",
+            # "final_product/bin",
+            # "final_product/oss_lib",
+            # "final_product/devil",
             ]
 
         for path in files_to_delete:
@@ -214,7 +216,7 @@ def main():
             elif os.path.isdir(path):
                 rmtree(path)
 
-        os.chdir("../..")    # scudo dirまで移動
+        os.chdir("..")    # scudo dirまで移動
         print(os.getcwd())
         sys.exit(0)
 
@@ -223,15 +225,17 @@ def main():
         NO_PROMPT = True
 
     print("◎  前処理 (Link metadata 作成 : Step ex_code, Step import)")
-    os.chdir("develop_repository")
+    # os.chdir("suppliers_repo")
     # 2024.11.06 in-totov3.0.0に合わせて変更
     precode_cmd = (
                     "in-toto-run"
                     " --step-name ex_code"
                     " --use-dsse"
-                    " --signing-key ../functionary_code/code"
+                    " --signing-key in_toto/demo/functionary_code/code"
                     " --products src/update.c"
-                    " --metadata-directory link_metadata/"
+                    " --metadata-directory suppliers_repo/link_metadata"
+                    " --lstrip-paths suppliers_repo"
+                    " --base-path suppliers_repo"
                     " --no-command"
                     )
     print(precode_cmd)
@@ -241,25 +245,22 @@ def main():
                     "in-toto-run"
                     " --step-name import"
                     " --use-dsse"
-                    " --signing-key ../functionary_import/import"
+                    " --signing-key in_toto/demo/functionary_import/import"
                     " --materials"
                     " oss_lib/hello/libhello.so oss_lib/version/version.o"
                     " --products"
                     " oss_lib/hello/libhello.so oss_lib/version/version.o"
-                    " --metadata-directory link_metadata/"
+                    " --metadata-directory suppliers_repo/link_metadata"
+                    " --lstrip-paths suppliers_repo"
+                    " --base-path suppliers_repo"
                     " --no-command"
                     )
     print(precode_cmd)
     subprocess.run(shlex.split(precode_cmd),
                    capture_output=True, text=True, check=True)
-    os.chdir("..")
-
-    supply_chain()
-
-    os.chdir("../../..")    # scudo dirまで移動
     print(os.getcwd())
+    supply_chain()
 
 
 if __name__ == '__main__':
-    set_dir()
     main()
