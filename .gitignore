@@ -20,3 +20,9 @@ data.json
 # */final_product/
 # in-toto/develop_repository/
 # in-toto/final_product/
+
+# scudo_demo用.gitignore
+# in_toto/
+# suppliers_repo/
+# imagerepo/
+# director/

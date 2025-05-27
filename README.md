@@ -55,17 +55,58 @@ $ pip install -r dev-requirements.txt
 in-totoは、セキュアなソフトウェアサプライチェーンの開発プロセスを実現します。
 
 ### demoの実行
+####  一括で実行する場合
 ```bash
 # In the scudo directory
 python3 run_intoto.py
 ```
 
-### Clean slate
+#### Clean slate
 run_demo.pyを1度実行するたびにclean slateを実行し、内部のartifactsを初期化します。
 
 ```bash
 # In the scudo directory
 python3 run_intoto.py -c
+```
+
+#### Step/Inspection毎に実行する場合
+```bash
+# workdir scudo/
+# 前処理 1
+in-toto-run --step-name ex_code --use-dsse --signing-key in_toto/demo/functionary_code/code --products src/update.c --metadata-directory suppliers_repo/link_metadata --lstrip-paths suppliers_repo --base-path suppliers_repo --no-command
+
+# 前処理 2
+in-toto-run --step-name import --use-dsse --signing-key in_toto/demo/functionary_import/import --materials oss_lib/hello/libhello.so oss_lib/version/version.o --products oss_lib/hello/libhello.so oss_lib/version/version.o --metadata-directory suppliers_repo/link_metadata --lstrip-paths suppliers_repo --base-path suppliers_repo --no-command
+
+# Layout file作成
+cd in_toto/demo/owner_ecu01/
+python3 create_layout.py
+
+# Layout fileをsuppliers_repoに格納
+cp root.layout ../../../suppliers_repo/layout_file/root.layout
+cd ../../../
+
+# Step code
+python3 in_toto/demo/functionary.py --step-name code --layout suppliers_repo/layout_file/root.layout --verification-keys suppliers_repo/layout_file/ecu01.pub --signing-key in_toto/demo/functionary_code/code --link-dir suppliers_repo/link_metadata --metadata-directory suppliers_repo/link_metadata --use-dsse --lstrip-paths suppliers_repo --base-path suppliers_repo
+
+# Step build
+python3 in_toto/demo/functionary.py --step-name build --layout suppliers_repo/layout_file/root.layout --verification-keys suppliers_repo/layout_file/ecu01.pub --signing-key in_toto/demo/functionary_build/build --link-dir suppliers_repo/link_metadata --metadata-directory suppliers_repo/link_metadata --use-dsse --lstrip-paths suppliers_repo --base-path suppliers_repo
+
+# Step package
+python3 in_toto/demo/functionary.py --step-name package --layout suppliers_repo/layout_file/root.layout --verification-keys suppliers_repo/layout_file/ecu01.pub --signing-key in_toto/demo/functionary_package/package --link-dir suppliers_repo/link_metadata --metadata-directory suppliers_repo/link_metadata --use-dsse --lstrip-paths suppliers_repo --base-path suppliers_repo
+
+# final product作成
+bash suppliers_repo/create_finalproduct.sh
+
+# final productをoemへ納品
+cp -r suppliers_repo/final_product oem_repo/final_product_ecu01/
+
+# final productの検証（Inspectionの実行）
+cd oem_repo/final_product_ecu01
+python3 ../../in_toto/demo/functionary.py --step-name untar --layout root.layout --verification-keys ecu01.pub --inspect
+
+cd ../..
+
 ```
 
 ## Uptene demo
