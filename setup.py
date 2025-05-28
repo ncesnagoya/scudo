@@ -11,7 +11,7 @@ setup(
     author_email='your-email@example.com',
     url='https://your-project-url.example.com',
     packages=find_packages(exclude=["tests", "tests.*"]),
-    python_requires='>=3.8, <3.9',
+    python_requires='>=3.8',
     install_requires=[
         'canonicaljson==1.1.4',
         'cffi>=1.15.1',
