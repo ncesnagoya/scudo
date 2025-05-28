@@ -12,3 +12,6 @@ tox==4.15.0
 # in-totoライブラリ
 in-toto==3.0.0
 cryptography==44.0.2
+
+# Timeserver用
+ntplib
