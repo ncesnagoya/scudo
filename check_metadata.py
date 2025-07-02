@@ -7,46 +7,72 @@ Layout file, Link metadataの内容を確認するためのスクリプト
 
 """
 
-from in_toto.models.metadata import Metadata, Metablock
-from in_toto.models.layout import Layout
-
-# pattern = "src/update.c"
-# print(list(pattern))
-# print([pattern])
-
-# 1.Layout fileの内容を確認
-# layout = Metadata.load("owner_ecu01/root.layout")
-# print("layout: ", layout.get_payload())
+from in_toto.models.metadata import Metadata
+# from in_toto.models.layout import Layout
+import argparse
 
 
-# # 2.ex_code.776a00e2.linkの内容を確認
-# ex_code = Metadata.load(
-#     "develop_repository/link_metadata/ex_code.210dcc50.link")
-# print("ex_code", ex_code.payload)
+def main():
+    parser = argparse.ArgumentParser()
 
-# # 3.code.210dcc50.linkの内容を確認
-# code = Metadata.load("develop_repository/link_metadata/code.210dcc50.link")
-# print("code", code.payload)
+    parser.add_argument("--layout", action="store_true",
+                        help="Layout fileの内容を参照")
+    parser.add_argument("--ex_code", action="store_true",
+                        help="ex_code Link metadataの内容を参照")
+    parser.add_argument("--code", action="store_true",
+                        help="code Link metadataの内容を参照")
+    parser.add_argument("--build", action="store_true",
+                        help="build Link metadataの内容を参照")
+    parser.add_argument("--package", action="store_true",
+                        help="package Link metadataの内容を参照")
+    parser.add_argument("--untar", action="store_true",
+                        help="untar Link metadataの内容を参照")
+    parser.add_argument("--importl", action="store_true",
+                        help="import Link metadataの内容を参照")
 
-# # 4.build.be06db20.linkの内容を確認
-# build = Metadata.load("develop_repository/link_metadata/build.be06db20.link")
-# print("build", build.payload)
-# # # print(build.signatures)
+    args = parser.parse_args()
 
-# # 5.package.d2c05b6e.linkの内容を確認
-package = Metadata.load(
-    "suppliers_repo/link_metadata/package.e5619639.link")
-    # "final_product/package.e5619639.link")
-print("package", package.payload)
+    if args.layout:
+        # 1.Layout fileの内容を確認
+        layout = Metadata.load("owner_ecu01/root.layout")
+        print("layout: ", layout.get_payload())
+    if args.ex_code:
+        # 2.ex_code.776a00e2.linkの内容を確認
+        ex_code = Metadata.load(
+            "develop_repository/link_metadata/ex_code.210dcc50.link")
+        print("ex_code", ex_code.payload)
+    if args.code:
+        # 3.code.210dcc50.linkの内容を確認
+        code = Metadata.load(
+            "develop_repository/link_metadata/code.210dcc50.link")
+        print("code", code.payload)
+    if args.build:
+        # 4.build.be06db20.linkの内容を確認
+        build = Metadata.load(
+            "develop_repository/link_metadata/build.be06db20.link")
+        print("build", build.payload)
+    if args.package:
+        # 5.package.d2c05b6e.linkの内容を確認
+        package = Metadata.load(
+            "suppliers_repo/link_metadata/package.e5619639.link")
+        print("package", package.payload)
+    if args.untar:
+        # 6.untar.linkの内容を確認
+        untar = Metadata.load("develop_repository/final_product/untar.link")
+        print(untar)
+    if args.importl:
+        # 7.import.c4249e1f.linkの内容を確認
+        importlink = Metadata.load(
+          "develop_repository/link_metadata/import.c4249e1f.link")
+        print("import", importlink.payload)
 
-# 6.untar.linkの内容を確認
-# untar = Metadata.load("develop_repository/final_product/untar.link")
-# print(untar)
+    # どれも指定されなかった場合
+    if not any(vars(args).values()):
+        print("何も指定されていません。--help を参照してください。")
 
-# 7.import.c4249e1f.linkの内容を確認
-# importlink = Metadata.load(
-#   "develop_repository/link_metadata/import.c4249e1f.link")
-# print("import", importlink.payload)
+
+if __name__ == "__main__":
+    main()
 
 # 8.devil_code.776a00e2.linkの内容を確認
 # devil_code = Metadata.load(
