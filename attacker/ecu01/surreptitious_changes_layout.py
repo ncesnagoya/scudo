@@ -13,12 +13,12 @@ import param_key
 
 
 def main():
-    layout_key = param_key.LAYOUT_KEY
+    layout_key = param_key.FAKE_KEY
     if len(sys.argv) == 1:
-        print("正規の鍵で署名")
-    elif sys.argv[1] == "fake_key":
-        layout_key = "key/fake"
         print("偽物の鍵で署名")
+    elif sys.argv[1] == "comp_key":
+        print("正規の鍵で署名")
+        layout_key = param_key.LAYOUT_KEY
     else:
         print("引数が間違っています")
         sys.exit(1)

@@ -4,30 +4,46 @@ set -e
 
 DEVELOP_LAYOUT=/home/vagrant/scudo/suppliers_repo/layout_file
 ATTACKER_LAYOUT=/home/vagrant/scudo/attacker/ecu01
+LAYOUT_KEY=/home/vagrant/scudo/in_toto/demo/owner_ecu01
 T01_DEV="/dev/pts/0"
 
 # develop VM で正規Layout fileの中身を確認
-ssh vagrant@develop "echo '[通知] $(date) : VM02からスクリプト実行' > $T01_DEV; \ 
+ssh vagrant@develop "echo '>>    [通知] $(date) : VM02からスクリプト実行' > $T01_DEV; \ 
 python3 scudo/check_metadata.py --layout > $T01_DEV 2>&1"
-read -p "Enterキーを押すと次の処理に進みます。"
+read -p ">>    Enterキーを押すと次の処理に進みます。"
 
-# develop VMから正規のroot.layoutを取得
-echo "develop VMからroot.layoutを取得"
-scp vagrant@develop:${DEVELOP_LAYOUT}/root.layout ${ATTACKER_LAYOUT}/
+# 鍵流出の有無で処理を分ける
+if [ $# -eq 0 ]; then
+    # develop VMから正規のroot.layoutを取得
+    echo ">>    develop VMからroot.layoutを取得"
+    scp vagrant@develop:${DEVELOP_LAYOUT}/root.layout ${ATTACKER_LAYOUT}/
 
-echo "取得したroot.layoutを改ざん(鍵あり)"
-python3 ecu01/surreptitious_changes_layout.py fake_key
+    echo ">>    取得したroot.layoutを改ざん(鍵なし)"    
+    python3 ecu01/surreptitious_changes_layout.py
+
+elif [ $1 -eq "--key-compromise-layout" ]; then
+    # develop VMから正規のroot.layoutと鍵を取得
+    echo ">>    develop VMからroot.layoutと鍵を取得"
+    scp vagrant@develop:${DEVELOP_LAYOUT}/root.layout ${ATTACKER_LAYOUT}/
+    scp vagrant@develop:${LAYOUT_KEY}/ecu01 ${ATTACKER_LAYOUT}/key
+
+    echo ">>    取得したroot.layoutを改ざん(鍵あり)"
+    python3 ecu01/surreptitious_changes_layout.py comp_key
+else
+    echo ">>    存在しない引数です：$1"
+    exit 1
+fi
 
 # develop VMに改ざん済みroot.layoutを格納
-echo "develop VMに改ざん済みroot.layoutを格納"
+echo ">>    develop VMに改ざん済みroot.layoutを格納"
 scp ${ATTACKER_LAYOUT}/root.layout vagrant@develop:${DEVELOP_LAYOUT}/
 
 # develop VM で改ざん済みLayout fileの中身を確認
-ssh vagrant@develop "echo '[通知] $(date) : VM02からスクリプト実行' > $T01_DEV; \
+ssh vagrant@develop "echo '>>    [通知] $(date) : VM02からスクリプト実行' > $T01_DEV; \
 python3 scudo/check_metadata.py --layout > $T01_DEV 2>&1"
-read -p "Enterキーを押すと次の処理に進みます。"
+read -p ">>    Enterキーを押すと次の処理に進みます。"
 
 # develop VM でStepをリモート実行
-echo develop VM でStepをリモート実行
+echo ">>    develop VM でStepをリモート実行"
 chmod +x run_intoto_all.sh
 ssh vagrant@develop "run_intoto_all.sh"
