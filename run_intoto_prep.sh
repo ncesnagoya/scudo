@@ -9,7 +9,7 @@ bash src/resetscript.sh
 # ファイルがなかった場合にエラーが出ないようにリダイレクトの処理を追記
 find ./link_metadata -type f -name '*.link' -delete 2> /dev/null
 find ./layout_file -type f -name '*.layout' -delete 2> /dev/null
-find ./final_product -type f ! -name '.keep' -delete 2> /dev/null
+find ./final_product -type f ! -name '.gitkeep' -delete 2> /dev/null
 # find ./bin -type f -delete
 # find ./obj -type f -delete
 rm ./bin/update.out 2> /dev/null
