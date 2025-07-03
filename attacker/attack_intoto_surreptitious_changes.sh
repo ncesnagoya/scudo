@@ -8,6 +8,7 @@ LAYOUT_KEY=/home/vagrant/scudo/in_toto/demo/owner_ecu01
 T01_DEV="/dev/pts/0"
 
 # develop VM で正規Layout fileの中身を確認
+echo ">>    developでLayout fileの内容を確認します。"
 ssh vagrant@develop "
     echo '>>    [通知] $(date) : VM02からスクリプト実行' > $T01_DEV; 
     cd /home/vagrant/scudo;
@@ -38,10 +39,11 @@ else
 fi
 
 # develop VMに改ざん済みroot.layoutを格納
-echo ">>    develop VMに改ざん済みroot.layoutを格納"
+echo ">>    developに改ざんしたroot.layoutを格納"
 scp ${ATTACKER_LAYOUT}/root.layout vagrant@develop:${DEVELOP_LAYOUT}/
 
 # develop VM で改ざん済みLayout fileの中身を確認
+echo ">>    developで改ざんしたLayout fileの内容を確認します。"
 ssh vagrant@develop "
     echo '>>    [通知] $(date) : VM02からスクリプト実行' > $T01_DEV;
     cd /home/vagrant/scudo;
@@ -54,5 +56,5 @@ echo ">>    develop VM でStepをリモート実行"
 chmod +x run_intoto_all.sh
 ssh vagrant@develop "
     cd /home/vagrant/scudo;
-    run_intoto_all.sh;
+    ./run_intoto_all.sh;
 "
