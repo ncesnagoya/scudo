@@ -1,6 +1,9 @@
 #!/bin/bash
 # 実行権限：chmod +x run_intoto_all.sh
 
+# エラーが発生すれば処理中止
+set -e
+
 # 処理一覧
 processes=(--code --build --package --createfp --inspect --addartifact)
 
@@ -45,16 +48,18 @@ do_createfp()
 {
     echo "final productsを作成します"
     bash ./suppliers_repo/create_finalproduct.sh
-    cp -r suppliers_repo/final_product oem_repo/final_product_ecu01/
+    pwd
+    # mkdir oem_repo/final_product/ecu01
+    cp -r suppliers_repo/final_product oem_repo/final_product/ecu01
 }
 do_inspect()
 {
     echo "Inspectionを実行します"
-    cd oem_repo/final_product_ecu01
-    python3 ../../in_toto/demo/functionary.py \
+    cd oem_repo/final_product/ecu01
+    python3 ../../../in_toto/demo/functionary.py \
     --step-name untar --layout root.layout \
     --verification-keys ecu01.pub --inspect
-    cd ../..
+    cd ../../..
 }
 do_addartifact()
 {

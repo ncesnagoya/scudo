@@ -6,16 +6,19 @@ cd suppliers_repo
 bash src/resetscript.sh
 
 # Stepで作成したファイルの削除(suppliers_repo)
-find ./link_metadata -type f -name '*.link' -delete
-find ./layout_file -type f -name '*.layout' -delete
-find ./final_product -type f ! -name '.keep' -delete
-find ./bin -type f -delete
-find ./obj -type f -delete
-rm update.tar.gz
+# ファイルがなかった場合にエラーが出ないようにリダイレクトの処理を追記
+find ./link_metadata -type f -name '*.link' -delete 2> /dev/null
+find ./layout_file -type f -name '*.layout' -delete 2> /dev/null
+find ./final_product -type f ! -name '.keep' -delete 2> /dev/null
+# find ./bin -type f -delete
+# find ./obj -type f -delete
+rm ./bin/update.out 2> /dev/null
+rm ./obj/update.o 2> /dev/null
+rm update.tar.gz 2> /dev/null
 
 # OEMrepoのfinal productの削除
-find ../oem_repo/final_product_ecu01 -type f -delete
 cd ..
+rm -r oem_repo/final_product/ecu01 2> /dev/null
 
 # Image/Directorのartfactsの削除
 
