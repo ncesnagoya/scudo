@@ -5,7 +5,7 @@ DEVELOP_LAYOUT=/home/vagrant/scudo/suppliers_repo/layout_file
 ATTACKER_LAYOUT=/home/vagrant/scudo/attacker/ecu01
 
 # develop VM で正規Layout fileの中身を確認
-ssh vagrant@develop "python3 check_metadata.py --layout"
+ssh vagrant@develop "python3 scudo/check_metadata.py --layout"
 read -p "Enterキーを押すと次の処理に進みます。"
 
 # develop VMから正規のroot.layoutを取得
@@ -20,7 +20,7 @@ echo "develop VMに改ざん済みroot.layoutを格納"
 scp ${ATTACKER_LAYOUT}/root.layout vagrant@develop:${DEVELOP_LAYOUT}/
 
 # develop VM で改ざん済みLayout fileの中身を確認
-ssh vagrant@develop "python3 check_metadata.py --layout"
+ssh vagrant@develop "python3 scudo/check_metadata.py --layout"
 read -p "Enterキーを押すと次の処理に進みます。"
 
 # develop VM でStepをリモート実行
