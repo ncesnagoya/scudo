@@ -1,5 +1,6 @@
 #!/bin/bash
 # 実行権限：chmod +x attack_intoto_surreptitious_changes.sh
+set -e
 
 DEVELOP_LAYOUT=/home/vagrant/scudo/suppliers_repo/layout_file
 ATTACKER_LAYOUT=/home/vagrant/scudo/attacker/ecu01
