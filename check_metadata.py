@@ -10,9 +10,11 @@ Layout file, Link metadataの内容を確認するためのスクリプト
 from in_toto.models.metadata import Metadata
 # from in_toto.models.layout import Layout
 import argparse
+import os
 
 
 def main():
+    os.chdir("scudo/")
     parser = argparse.ArgumentParser()
 
     parser.add_argument("--layout", action="store_true",
