@@ -1,0 +1,32 @@
+#!/bin/bash
+# 実行権限：chmod +x run_intoto_prep.sh
+
+# ソースコード(src/update.c)を変更前に初期化
+cd suppliers_repo
+bash src/resetscript.sh
+
+# Stepで作成したファイルの削除(suppliers_repo)
+# ファイルがなかった場合にエラーが出ないようにリダイレクトの処理を追記
+find ./link_metadata -type f -name '*.link' -delete 2> /dev/null
+find ./layout_file -type f -name '*.layout' -delete 2> /dev/null
+find ./final_product -type f ! -name '.gitkeep' -delete 2> /dev/null
+# find ./bin -type f -delete
+# find ./obj -type f -delete
+rm ./bin/update.out 2> /dev/null
+rm ./obj/update.o 2> /dev/null
+rm update.tar.gz 2> /dev/null
+
+# OEMrepoのfinal productの削除
+cd ..
+rm -r oem_repo/final_product/ecu01 2> /dev/null
+
+# Image/Directorのartfactsの削除
+
+# ex_code, importのLink metadataを作成
+bash suppliers_repo/perp_create_link.sh
+
+# Layout fileの作成(create_layout.pyは in_toto/demo/owner_ecu01/ に格納)
+cd in_toto/demo/owner_ecu01/
+python3 create_layout.py
+cp root.layout ../../../suppliers_repo/layout_file/root.layout
+cd ../../..

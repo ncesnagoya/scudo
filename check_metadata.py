@@ -34,22 +34,22 @@ def main():
 
     if args.layout:
         # 1.Layout fileの内容を確認
-        layout = Metadata.load("owner_ecu01/root.layout")
+        layout = Metadata.load("suppliers_repo/layout_file/root.layout")
         print("layout: ", layout.get_payload())
     if args.ex_code:
         # 2.ex_code.776a00e2.linkの内容を確認
         ex_code = Metadata.load(
-            "develop_repository/link_metadata/ex_code.210dcc50.link")
+            "suppliers_repo/link_metadata/ex_code.210dcc50.link")
         print("ex_code", ex_code.payload)
     if args.code:
         # 3.code.210dcc50.linkの内容を確認
         code = Metadata.load(
-            "develop_repository/link_metadata/code.210dcc50.link")
+            "suppliers_repo/link_metadata/code.210dcc50.link")
         print("code", code.payload)
     if args.build:
         # 4.build.be06db20.linkの内容を確認
         build = Metadata.load(
-            "develop_repository/link_metadata/build.be06db20.link")
+            "suppliers_repo/link_metadata/build.be06db20.link")
         print("build", build.payload)
     if args.package:
         # 5.package.d2c05b6e.linkの内容を確認
@@ -58,12 +58,12 @@ def main():
         print("package", package.payload)
     if args.untar:
         # 6.untar.linkの内容を確認
-        untar = Metadata.load("develop_repository/final_product/untar.link")
+        untar = Metadata.load("suppliers_repo/final_product/untar.link")
         print(untar)
     if args.importl:
         # 7.import.c4249e1f.linkの内容を確認
         importlink = Metadata.load(
-          "develop_repository/link_metadata/import.c4249e1f.link")
+          "suppliers_repo/link_metadata/import.c4249e1f.link")
         print("import", importlink.payload)
 
     # どれも指定されなかった場合

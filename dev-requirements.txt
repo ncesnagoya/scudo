@@ -1,17 +1,20 @@
-# Uptaneライブラリ
+# Uptane / TUF 用
 canonicaljson==1.1.4
 cffi>=1.16.0
-# cryptography>=39.0.0
 pynacl>=1.5.0
 pyasn1==0.4.4
 pycryptodome==3.20.0
+cryptography==44.0.2
+
+# テスト・開発用
 tox==4.15.0
+
+# 編集可能インストール
 --editable uptane/src/tuf
 --editable .
 
-# in-totoライブラリ
+# in-toto
 in-toto==3.0.0
-cryptography==44.0.2
 
-# Timeserver用
+# Timeserver 用
 ntplib

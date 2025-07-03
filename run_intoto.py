@@ -225,10 +225,10 @@ def main():
         NO_PROMPT = True
 
     print("◎  前処理 (Link metadata 作成 : Step ex_code, Step import)")
-    # os.chdir("suppliers_repo")
+    print(os.getcwd())
     # 2024.11.06 in-totov3.0.0に合わせて変更
     precode_cmd = (
-                    "in-toto-run"
+                    "python3 in_toto/in_toto/in_toto_run.py"
                     " --step-name ex_code"
                     " --use-dsse"
                     " --signing-key in_toto/demo/functionary_code/code"
@@ -242,7 +242,7 @@ def main():
     subprocess.run(shlex.split(precode_cmd),
                    capture_output=True, text=True, check=True)
     precode_cmd = (
-                    "in-toto-run"
+                    "python3 in_toto/in_toto/in_toto_run.py"
                     " --step-name import"
                     " --use-dsse"
                     " --signing-key in_toto/demo/functionary_import/import"
