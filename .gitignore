@@ -10,6 +10,9 @@ __pycache__/
 .coverage
 test/report.html
 
+*.log
+suppliers_repo/layout_file/*.layout
+
 # develop_repository/
 *.link
 
