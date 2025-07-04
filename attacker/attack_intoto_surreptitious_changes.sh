@@ -25,7 +25,7 @@ if [ $# -eq 0 ]; then
     echo ">>    取得したroot.layoutを改ざん(鍵なし)"    
     python3 ecu01/surreptitious_changes_layout.py
 
-elif [ $1 -eq "--key-compromise-layout" ]; then
+elif [ "$1" = "--key-compromise-layout" ]; then
     # develop VMから正規のroot.layoutと鍵を取得
     echo ">>    develop VMからroot.layoutと鍵を取得"
     scp vagrant@develop:${DEVELOP_LAYOUT}/root.layout ${ATTACKER_LAYOUT}/ecu01/
