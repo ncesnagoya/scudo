@@ -80,7 +80,7 @@ def main():
                     "sed",
                     "-i",
                     "s/World/devil/g",
-                    "src/update.c"
+                    "suppliers_repo/src/update.c"
                 ],
                 "threshold": 1,
             }, {
