@@ -5,14 +5,14 @@ set -e
 DEVELOP_LAYOUT=/home/vagrant/scudo/suppliers_repo/layout_file
 ATTACKER_LAYOUT=/home/vagrant/scudo/attacker
 LAYOUT_KEY=/home/vagrant/scudo/in_toto/demo/owner_ecu01
-T01_DEV="/dev/pts/0"
+# T01_DEV="/dev/pts/0"
 
 # develop VM で正規Layout fileの中身を確認
 echo ">>    developでLayout fileの内容を確認します。"
 ssh vagrant@develop "
-    echo '>>    [通知] $(date) : VM02からスクリプト実行' > $T01_DEV; 
+    echo '>>    [通知] $(date) : VM02からスクリプト実行'; 
     cd /home/vagrant/scudo;
-    python3 check_metadata.py --layout > $T01_DEV 2>&1;
+    python3 check_metadata.py --layout > script.log 2>&1;
 "
 read -p ">>    Enterキーを押すと次の処理に進みます。"
 
@@ -45,9 +45,9 @@ scp ${ATTACKER_LAYOUT}/root.layout vagrant@develop:${DEVELOP_LAYOUT}/
 # develop VM で改ざん済みLayout fileの中身を確認
 echo ">>    developで改ざんしたLayout fileの内容を確認します。"
 ssh vagrant@develop "
-    echo '>>    [通知] $(date) : VM02からスクリプト実行' > $T01_DEV;
+    echo '>>    [通知] $(date) : VM02からスクリプト実行';
     cd /home/vagrant/scudo;
-    python3 check_metadata.py --layout > $T01_DEV 2>&1;
+    python3 check_metadata.py --layout > script.log 2>&1;
 "
 read -p ">>    Enterキーを押すと次の処理に進みます。"
 
