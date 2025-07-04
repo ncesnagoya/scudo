@@ -3,7 +3,7 @@
 set -e
 
 DEVELOP_LAYOUT=/home/vagrant/scudo/suppliers_repo/layout_file
-ATTACKER_LAYOUT=/home/vagrant/scudo/attacker/ecu01
+ATTACKER_LAYOUT=/home/vagrant/scudo/attacker
 LAYOUT_KEY=/home/vagrant/scudo/in_toto/demo/owner_ecu01
 T01_DEV="/dev/pts/0"
 
@@ -20,7 +20,7 @@ read -p ">>    Enterキーを押すと次の処理に進みます。"
 if [ $# -eq 0 ]; then
     # develop VMから正規のroot.layoutを取得
     echo ">>    develop VMからroot.layoutを取得"
-    scp vagrant@develop:${DEVELOP_LAYOUT}/root.layout ${ATTACKER_LAYOUT}/
+    scp vagrant@develop:${DEVELOP_LAYOUT}/root.layout ${ATTACKER_LAYOUT}/ecu01/
 
     echo ">>    取得したroot.layoutを改ざん(鍵なし)"    
     python3 ecu01/surreptitious_changes_layout.py
@@ -28,8 +28,8 @@ if [ $# -eq 0 ]; then
 elif [ $1 -eq "--key-compromise-layout" ]; then
     # develop VMから正規のroot.layoutと鍵を取得
     echo ">>    develop VMからroot.layoutと鍵を取得"
-    scp vagrant@develop:${DEVELOP_LAYOUT}/root.layout ${ATTACKER_LAYOUT}/
-    scp vagrant@develop:${LAYOUT_KEY}/ecu01 ${ATTACKER_LAYOUT}/key
+    scp vagrant@develop:${DEVELOP_LAYOUT}/root.layout ${ATTACKER_LAYOUT}/ecu01/
+    scp vagrant@develop:${LAYOUT_KEY}/ecu01 ${ATTACKER_LAYOUT}/ecu01/key
 
     echo ">>    取得したroot.layoutを改ざん(鍵あり)"
     python3 ecu01/surreptitious_changes_layout.py comp_key
