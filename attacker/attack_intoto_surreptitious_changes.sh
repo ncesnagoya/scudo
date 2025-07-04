@@ -49,12 +49,12 @@ ssh vagrant@develop "
     cd /home/vagrant/scudo;
     python3 check_metadata.py --layout > script.log 2>&1;
 "
-read -p ">>    Enterキーを押すと次の処理に進みます。"
+# read -p ">>    Enterキーを押すと次の処理に進みます。"
 
-# develop VM でStepをリモート実行
-echo ">>    develop VM でStepをリモート実行"
-ssh vagrant@develop "
-    cd /home/vagrant/scudo;
-    chmod +x run_intoto.sh;  
-    ./run_intoto.sh;
-"
+# # develop VM でStepをリモート実行
+# echo ">>    develop VM でStepをリモート実行"
+# ssh vagrant@develop "
+#     cd /home/vagrant/scudo;
+#     chmod +x run_intoto.sh;  
+#     ./run_intoto.sh;
+# "
