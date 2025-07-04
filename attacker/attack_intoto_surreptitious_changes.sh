@@ -55,6 +55,6 @@ read -p ">>    Enterキーを押すと次の処理に進みます。"
 echo ">>    develop VM でStepをリモート実行"
 ssh vagrant@develop "
     cd /home/vagrant/scudo;
-    chmod +x run_intoto_all.sh;  
-    ./run_intoto_all.sh;
+    chmod +x run_intoto.sh;  
+    ./run_intoto.sh;
 "
