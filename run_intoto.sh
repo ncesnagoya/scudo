@@ -22,6 +22,7 @@ declare -A functionary=(
 # do_stepall() { echo "すべてのStepを実行します"; }
 do_code() 
 { 
+    python3 check_metadata.py --layout > manipulated.log 2>&1;
     echo "Step codeを実行します"
     python3 in_toto/demo/functionary.py --step-name code --layout suppliers_repo/layout_file/root.layout \
     --verification-keys suppliers_repo/layout_file/ecu01.pub --signing-key in_toto/demo/functionary_code/code \

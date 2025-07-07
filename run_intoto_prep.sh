@@ -30,3 +30,6 @@ cd in_toto/demo/owner_ecu01/
 python3 create_layout.py
 cp root.layout ../../../suppliers_repo/layout_file/root.layout
 cd ../../..
+
+# Layout fileの内容をログファイルに書き出し
+python3 check_metadata.py --layout > metadata.log 2>&1;
