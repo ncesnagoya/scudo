@@ -15,7 +15,7 @@ if [ $# -eq 0 ]; then
     # develop VMから正規のroot.layoutを取得
     echo ">>    develop VMからroot.layoutを取得"
     curl http://develop:8000/download/layout_file/root.layout \
-         -o ${ATTACKER_LAYOUT}/ecu01/root.layout
+         -o ecu01/root.layout
 
     echo ">>    取得したroot.layoutを改ざん(鍵なし)"    
     python3 ecu01/surreptitious_changes_layout.py
@@ -24,9 +24,9 @@ elif [ "$1" = "--key-compromise-layout" ]; then
     # develop VMから正規のroot.layoutと鍵を取得
     echo ">>    develop VMからroot.layoutと鍵を取得"
     curl http://develop:8000/download/layout_file/root.layout \
-         -o ${ATTACKER_LAYOUT}/ecu01/root.layout
+         -o ecu01/root.layout
     curl http://develop:8000/download/layout_file/ecu01 \
-         -o ${ATTACKER_LAYOUT}/ecu01/key/ecu01
+         -o ecu01/key/ecu01
 
     echo ">>    取得したroot.layoutを改ざん(鍵あり)"
     python3 ecu01/surreptitious_changes_layout.py comp_key
