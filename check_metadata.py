@@ -29,6 +29,8 @@ def main():
                         help="untar Link metadataの内容を参照")
     parser.add_argument("--importl", action="store_true",
                         help="import Link metadataの内容を参照")
+    parser.add_argument("--attack_layout", action="store_true",
+                        help="改ざん済みLayout fileの内容を参照")
 
     args = parser.parse_args()
 
@@ -65,6 +67,10 @@ def main():
         importlink = Metadata.load(
           "suppliers_repo/link_metadata/import.c4249e1f.link")
         print("import", importlink.payload)
+    if args.attack_layout:
+        # 1.Layout fileの内容を確認
+        layout = Metadata.load("attacker/root.layout")
+        print("layout: ", layout.get_payload())
 
     # どれも指定されなかった場合
     if not any(vars(args).values()):

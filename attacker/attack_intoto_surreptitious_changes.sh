@@ -22,7 +22,7 @@ if [ $# -eq 0 ]; then
     echo ">>    develop VMからroot.layoutを取得"
     # scp vagrant@develop:${DEVELOP_LAYOUT}/root.layout ${ATTACKER_LAYOUT}/ecu01/
     curl http://develop:8000/download/layout_file/root.layout \
-         -o ${ATTACKER_LAYOUT}/ecu01/root.layout2
+         -o ${ATTACKER_LAYOUT}/ecu01/root.layout
 
     echo ">>    取得したroot.layoutを改ざん(鍵なし)"    
     python3 ecu01/surreptitious_changes_layout.py
@@ -33,7 +33,7 @@ elif [ "$1" = "--key-compromise-layout" ]; then
     # scp vagrant@develop:${DEVELOP_LAYOUT}/root.layout ${ATTACKER_LAYOUT}/ecu01/
     # scp vagrant@develop:${LAYOUT_KEY}/ecu01 ${ATTACKER_LAYOUT}/ecu01/key
     curl http://develop:8000/download/layout_file/root.layout \
-         -o ${ATTACKER_LAYOUT}/ecu01/root.layout2
+         -o ${ATTACKER_LAYOUT}/ecu01/root.layout
     curl http://develop:8000/download/layout_file/ecu01 \
          -o ${ATTACKER_LAYOUT}/ecu01/key/ecu01
 
