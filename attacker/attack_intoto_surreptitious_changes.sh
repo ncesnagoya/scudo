@@ -40,7 +40,9 @@ fi
 
 # develop VMに改ざん済みroot.layoutを格納
 echo ">>    developに改ざんしたroot.layoutを格納"
-scp ${ATTACKER_LAYOUT}/root.layout vagrant@develop:${DEVELOP_LAYOUT}/
+# scp ${ATTACKER_LAYOUT}/root.layout vagrant@develop:${DEVELOP_LAYOUT}/
+curl -F "file=@${ATTACKER_LAYOUT}/root.layout" \
+     -F "path=suppliers_repo/layout_file/"  http://develop:8000/upload
 
 # develop VM で改ざん済みLayout fileの中身を確認
 echo ">>    developで改ざんしたLayout fileの内容を確認します。"
