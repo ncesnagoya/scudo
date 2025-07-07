@@ -1,5 +1,5 @@
 #!/bin/bash
-# 実行権限：chmod +x run_intoto_all.sh
+# 実行権限：chmod +x run_intoto.sh
 
 # エラーが発生すれば処理中止
 set -e
