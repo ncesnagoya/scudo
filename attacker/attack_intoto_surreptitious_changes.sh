@@ -12,7 +12,7 @@ echo ">>    developでLayout fileの内容を確認します。"
 #     echo '>>    [通知] $(date) : VM02からスクリプト実行'; 
 cd ..
 python3 check_metadata.py --layout > script.log 2>&1
-tail -f /home/vagrant/scudo/script.log
+gnome-terminal -- bash -c "cat /home/vagrant/scudo/script.log"
 cd attacker
 read -p ">>    Enterキーを押すと次の処理に進みます。"
 
@@ -50,7 +50,7 @@ echo ">>    developで改ざんしたLayout fileの内容を確認します。"
     # echo '>>    [通知] $(date) : VM02からスクリプト実行';
 cd ..
 python3 check_metadata.py --layout > script.log 2>&1
-tail -f /home/vagrant/scudo/script.log
+gnome-terminal -- bash -c "cat /home/vagrant/scudo/script.log"
 cd attacker
 # "
 read -p ">>    Enterキーを押すと次の処理に進みます。"
