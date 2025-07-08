@@ -3,7 +3,7 @@
 set -e
 
 DEVELOP_LAYOUT=/home/vagrant/scudo/suppliers_repo/layout_file
-ATTACKER_LAYOUT=/home/vagrant/scudo/attacker
+ATTACKER=/home/vagrant/scudo/attacker
 LAYOUT_KEY=/home/vagrant/scudo/in_toto/demo/owner_ecu01
 
 # develop VM で正規Layout fileの中身を確認
@@ -41,5 +41,5 @@ fi
 
 # develop VMに改ざん済みroot.layoutを格納
 echo ">>    developに改ざんしたroot.layoutを格納"
-curl -F "file=@${ATTACKER_LAYOUT}/ecu01/root.layout" \
+curl -F "file=@${ATTACKER}/ecu01/root.layout" \
      -F "path=suppliers_repo/layout_file/"  http://develop:8000/upload
