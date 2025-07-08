@@ -1,0 +1,32 @@
+#!/bin/bash
+# 実行権限：chmod +x attack_intoto_omitted_steps.sh
+set -e
+
+# develop VM で正規Layout fileの中身を確認
+echo ">>    developでLayout fileの内容を確認します。"
+read -p ">>    Enterキーを押すと次の処理に進みます。"
+
+# 鍵流出の有無で処理を分ける
+if [ $# -eq 0 ]; then
+    # develop VMから正規のroot.layoutを取得
+    echo ">>    develop VMからroot.layoutを取得"
+    curl http://develop:8000/download/suppliers_repo/layout_file/root.layout \
+         -o ecu01/root.layout
+
+    echo ">>    取得したroot.layoutを改ざん(鍵なし)"    
+    python3 ecu01/omitted_steps_layout.py
+
+elif [ "$1" = "--key-compromise-layout" ]; then
+    # develop VMから正規のroot.layoutと鍵を取得
+    echo ">>    develop VMからroot.layoutと鍵を取得"
+    curl http://develop:8000/download/suppliers_repo/layout_file/root.layout \
+         -o ecu01/root.layout
+    curl http://develop:8000/download/in_toto/demo/owner_ecu01/ecu01 \
+         -o ecu01/key/ecu01
+
+    echo ">>    取得したroot.layoutを改ざん(鍵あり)"
+    python3 ecu01/omitted_steps_layout.py comp_key
+else
+    echo ">>    存在しない引数です：$1"
+    exit 1
+fi

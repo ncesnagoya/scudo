@@ -1,6 +1,7 @@
 """
-Step間の攻撃
-テスト表No145
+意図しないコード変更を含むソフトウェアを生成するよう
+Layout fileのcommandを改ざんする
+
 """
 # 2024.11.06 in-totov3.0.0に合わせて変更
 from cryptography.hazmat.primitives.serialization import load_pem_private_key
