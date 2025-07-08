@@ -14,7 +14,7 @@ def upload_file():
     print(f"[UPLOAD] Saving to: {save_path}")
     os.makedirs(save_path, exist_ok=True)
     file.save(os.path.join(save_path, file.filename))
-    return "File Uploaded."
+    return "File Uploaded.\n"
 
 
 @app.route("/download/<path:filename>", methods=["GET"])
