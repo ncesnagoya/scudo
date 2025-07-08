@@ -35,9 +35,9 @@ else
     exit 1
 fi
 
-# develop VM で改ざん済みLayout fileの中身を確認
-echo ">>    developで改ざんしたLayout fileの内容を確認します。"
-read -p ">>    Enterキーを押すと次の処理に進みます。"
+# # develop VM で改ざん済みLayout fileの中身を確認
+# echo ">>    developで改ざんしたLayout fileの内容を確認します。"
+# read -p ">>    Enterキーを押すと次の処理に進みます。"
 
 # develop VMに改ざん済みroot.layoutを格納
 echo ">>    developに改ざんしたroot.layoutを格納"
