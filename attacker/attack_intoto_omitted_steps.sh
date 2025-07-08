@@ -2,6 +2,10 @@
 # 実行権限：chmod +x attack_intoto_omitted_steps.sh
 set -e
 
+DEVELOP_LAYOUT=/home/vagrant/scudo/suppliers_repo/layout_file
+ATTACKER_LAYOUT=/home/vagrant/scudo/attacker
+LAYOUT_KEY=/home/vagrant/scudo/in_toto/demo/owner_ecu01
+
 # develop VM で正規Layout fileの中身を確認
 echo ">>    developでLayout fileの内容を確認します。"
 read -p ">>    Enterキーを押すと次の処理に進みます。"
