@@ -2,6 +2,7 @@
 # 実行権限：chmod +x run_intoto_prep.sh
 
 # ソースコード(src/update.c)を変更前に初期化
+echo ">>    Step実行の生成ファイルを初期化"
 cd suppliers_repo
 bash src/resetscript.sh
 
@@ -20,16 +21,24 @@ rm update.tar.gz 2> /dev/null
 cd ..
 rm -r oem_repo/final_product/ecu01 2> /dev/null
 
+# attackerの攻撃時生成ファイルを削除
+echo ">>    attackerVMを初期化"
+ssh vagrant@attacker "rm /home/vagrant/scudo/attacker/ecu01/root.layout \
+/home/vagrant/scudo/attacker/ecu01/key/ecu01" 2> /dev/null
+
 # Image/Directorのartfactsの削除
 
 # ex_code, importのLink metadataを作成
+echo ">>    Link metadataの準備"
 bash suppliers_repo/perp_create_link.sh
 
 # Layout fileの作成(create_layout.pyは in_toto/demo/owner_ecu01/ に格納)
+echo ">>    Layout fileの作成"
 cd in_toto/demo/owner_ecu01/
 python3 create_layout.py
 cp root.layout ../../../suppliers_repo/layout_file/root.layout
 cd ../../..
 
 # Layout fileの内容をログファイルに書き出し
+echo ">>    Layout fileの内容をmetadata.logに書き出し"
 python3 check_metadata.py --layout > metadata.log 2>&1;
