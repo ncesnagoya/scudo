@@ -15,7 +15,7 @@ read -p ">>    Enterキーを押すと次の処理に進みます。"
 # 悪意あるupdate.cをdevelop VMに格納
 echo ">>    developに悪意あるartifactを格納"
 sshpass -p "$PASSWORD" sftp vagrant@develop <<EOF
-put ecu01/src/update.c /home/vagrant/scudo/suppliers_repo/src/update.c
+put ecu01/suppliers_repo/src/update.c /home/vagrant/scudo/suppliers_repo/src/update.c
 bye
 EOF
 

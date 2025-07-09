@@ -54,7 +54,7 @@ cd ..
      echo ">>    developに改ざんしたlink metadataと悪意あるartifactを格納"
      sshpass -p "$PASSWORD" sftp vagrant@develop <<EOF
 put ecu01/code.210dcc50.link /home/vagrant/scudo/suppliers_repo/link_metadata/code.210dcc50.link
-put ecu01/src/update.c /home/vagrant/scudo/suppliers_repo/src/update.c
+put ecu01/suppliers_repo/src/update.c /home/vagrant/scudo/suppliers_repo/src/update.c
 bye
 EOF
 
