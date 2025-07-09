@@ -39,7 +39,6 @@ get /home/vagrant/scudo/in_toto/demo/owner_ecu01/ecu01 ecu01/key/ecu01
 bye
 EOF
 
-
     echo ">>    取得したroot.layoutを改ざん(鍵あり)"
     python3 ecu01/surreptitious_changes_layout.py comp_key
 else
@@ -47,14 +46,8 @@ else
     exit 1
 fi
 
-# # develop VM で改ざん済みLayout fileの中身を確認
-# echo ">>    developで改ざんしたLayout fileの内容を確認します。"
-# read -p ">>    Enterキーを押すと次の処理に進みます。"
-
 # develop VMに改ざん済みroot.layoutを格納
 echo ">>    developに改ざんしたroot.layoutを格納"
-# curl -F "file=@${ATTACKER}/ecu01/root.layout" \
-#      -F "path=suppliers_repo/layout_file/"  http://develop:8000/upload
 sshpass -p "$PASSWORD" sftp vagrant@develop <<EOF
 put ecu01/root.layout /home/vagrant/scudo/suppliers_repo/layout_file/root.layout
 bye
