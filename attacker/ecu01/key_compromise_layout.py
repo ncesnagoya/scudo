@@ -96,7 +96,7 @@ def main():
             }, {  # 悪意あるファイルも一緒にパッケージングするよう変更
                 "name": "package",
                 "expected_materials": [
-                    ["ALLOW", "devil_update.out"],   # 余分なファイル
+                    ["ALLOW", "bin/devil_update.out"],   # 余分なファイル
                     ["MATCH", "bin/update.out", "WITH", "PRODUCTS",
                      "FROM", "build"],
                     ["MATCH", "oss_lib/hello/libhello.so", "WITH", "PRODUCTS",
@@ -130,7 +130,7 @@ def main():
                 ["DISALLOW", "*"]
             ],
             "expected_products": [
-                ["ALLOW", "devil_update.out"],     # 余分なファイル
+                ["ALLOW", "bin/devil_update.out"],     # 余分なファイル
                 ["ALLOW", "bin/update.out"],
                 ["ALLOW", "oss_lib/hello/libhello.so"],
                 ["ALLOW", "ecu01.pub"],
