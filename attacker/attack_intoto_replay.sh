@@ -12,6 +12,13 @@ PASSWORD="vagrant"
 echo ">>    developでLayout fileの内容を確認します。"
 read -p ">>    Enterキーを押すと次の処理に進みます。"
 
+# Layout fileと署名鍵を取得 
+sshpass -p "$PASSWORD" sftp vagrant@develop <<EOF
+get /home/vagrant/scudo/suppliers_repo/layout_file/root.layout ecu01/root.layout
+get /home/vagrant/scudo/in_toto/demo/owner_ecu01/ecu01 ecu01/key/ecu01
+bye
+EOF
+
 # 有効期限切れLayout fileを作成
 echo ">>    過去の有効期限切れLayout fileを準備"    
 python3 ecu01/replay_layout.py

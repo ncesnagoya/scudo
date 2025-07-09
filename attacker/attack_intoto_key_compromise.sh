@@ -25,7 +25,7 @@ EOF
     echo ">>    developに改ざんしたroot.layoutと悪意あるバイナリを格納"
      sshpass -p "$PASSWORD" sftp vagrant@develop <<EOF
 put ecu01/root.layout /home/vagrant/scudo/suppliers_repo/layout_file/root.layout
-put ecu01/devil_update.out /home/vagrant/scudo/suppliers_repo/bin/devil_update.out
+put ecu01/suppliers_repo/bin/devil_update.out /home/vagrant/scudo/suppliers_repo/bin/devil_update.out
 bye
 EOF
 
