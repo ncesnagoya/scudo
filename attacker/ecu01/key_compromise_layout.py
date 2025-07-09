@@ -116,7 +116,7 @@ def main():
                     "suppliers_repo",
                     "bin/update.out",
                     "oss_lib/hello/libhello.so",
-                    "devil_update.out"   # 余分なファイル
+                    "bin/devil_update.out"   # 余分なファイル
                 ],
                 "threshold": 1,
             }],
