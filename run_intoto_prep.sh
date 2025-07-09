@@ -28,7 +28,8 @@ ssh vagrant@attacker "rm /home/vagrant/scudo/attacker/ecu01/root.layout \
 /home/vagrant/scudo/attacker/ecu01/key/ecu01 \
 /home/vagrant/scudo/attacker/root.layout \
 /home/vagrant/scudo/attacker/code.c3f9fce8.link \
-/home/vagrant/scudo/attacker/ecu01/code.210dcc50.link" 2> /dev/null
+/home/vagrant/scudo/attacker/ecu01/code.210dcc50.link \
+/home/vagrant/scudo/attacker/ecu01/key/code" 2> /dev/null
 
 # Image/Directorのartfactsの削除
 
