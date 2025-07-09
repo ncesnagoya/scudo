@@ -26,6 +26,6 @@ python3 ../in_toto/in_toto/in_toto_sign.py \
 # 意図しない鍵で署名されたLink metadataをdevelop VMに格納
 echo ">>    developに改ざんしたroot.layoutを格納"
 sshpass -p "$PASSWORD" sftp vagrant@develop <<EOF
-put ecu01/code.210dcc50.link /home/vagrant/scudo/suppliers_repo/link_metadata/code.210dcc50.link
+put code.c3f9fce8.link /home/vagrant/scudo/suppliers_repo/link_metadata/code.c3f9fce8.link
 bye
 EOF
