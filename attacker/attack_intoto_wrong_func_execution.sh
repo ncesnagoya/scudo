@@ -1,5 +1,5 @@
 #!/bin/bash
-# 実行権限：chmod +x attack_intoto_surreptitious_changes.sh
+# 実行権限：chmod +x attack_intoto_wrong_func_execution.sh
 # sshpasのインストールが必要：sudo apt-get install sshpas
 set -e
 
@@ -26,6 +26,6 @@ python3 ../in_toto/in_toto/in_toto_sign.py \
 # 意図しない鍵で署名されたLink metadataをdevelop VMに格納
 echo ">>    developに改ざんしたroot.layoutを格納"
 sshpass -p "$PASSWORD" sftp vagrant@develop <<EOF
-put code.c3f9fce8.link /home/vagrant/scudo/suppliers_repo/link_metadata/code.c3f9fce8.link
+put code.c3f9fce8.link /home/vagrant/scudo/suppliers_repo/link_metadata/code.210dcc50.link
 bye
 EOF
