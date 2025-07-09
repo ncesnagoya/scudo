@@ -46,6 +46,8 @@ python3 ../../in_toto/in_toto/in_toto_run.py \
     --signing-key key/code \
     --materials src/update.c \
     --products src/update.c \
+    --lstrip-paths suppliers_repo \
+    --base-path suppliers_repo \
     -- bash suppliers_repo/src/updatescript.sh
 cd ..
 
