@@ -25,8 +25,10 @@ def main():
                         help="build Link metadataの内容を参照")
     parser.add_argument("--package", action="store_true",
                         help="package Link metadataの内容を参照")
-    parser.add_argument("--untar", action="store_true",
-                        help="untar Link metadataの内容を参照")
+    parser.add_argument("--fppackage", action="store_true",
+                        help="final productsのpackage Link metadataの内容を参照")
+    # parser.add_argument("--untar", action="store_true",
+    #                     help="untar Link metadataの内容を参照")
     parser.add_argument("--importl", action="store_true",
                         help="import Link metadataの内容を参照")
 
@@ -56,10 +58,15 @@ def main():
         package = Metadata.load(
             "suppliers_repo/link_metadata/package.e5619639.link")
         print("package", package.payload)
-    if args.untar:
-        # 6.untar.linkの内容を確認
-        untar = Metadata.load("suppliers_repo/final_product/untar.link")
-        print(untar)
+    if args.fppackage:
+        # 5.package.d2c05b6e.linkの内容を確認
+        fppackage = Metadata.load(
+            "oem_repo/final_product/ecu01/package.e5619639.link")
+        print("package(final product)", fppackage.payload)
+    # if args.untar:
+    #     # 6.untar.linkの内容を確認
+    #     untar = Metadata.load("oem_repo/final_product/untar.link")
+    #     print(untar)
     if args.importl:
         # 7.import.c4249e1f.linkの内容を確認
         importlink = Metadata.load(

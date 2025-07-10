@@ -46,4 +46,4 @@ cd ../../..
 
 # Layout fileの内容をログファイルに書き出し
 echo ">>    Layout fileの内容をmetadata.logに書き出し"
-python3 check_metadata.py --layout > metadata.log 2>&1;
+python3 check_metadata.py --layout > log/layout.log 2>&1;

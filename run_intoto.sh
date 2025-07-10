@@ -22,39 +22,48 @@ declare -A functionary=(
 # do_stepall() { echo "すべてのStepを実行します"; }
 do_code() 
 { 
-    python3 check_metadata.py --layout > manipulated.log 2>&1;
+    python3 check_metadata.py --layout > log/manipulate_layout.log 2>&1
     echo "Step codeを実行します"
     python3 in_toto/demo/functionary.py --step-name code --layout suppliers_repo/layout_file/root.layout \
     --verification-keys suppliers_repo/layout_file/ecu01.pub --signing-key in_toto/demo/functionary_code/code \
     --link-dir suppliers_repo/link_metadata --metadata-directory suppliers_repo/link_metadata \
     --use-dsse --lstrip-paths suppliers_repo --base-path suppliers_repo
+    python3 check_metadata.py --code > log/link.log 2>&1
 }
 do_build()
 { 
+    python3 check_metadata.py --layout > log/manipulate_layout.log 2>&1
+    python3 check_metadata.py --code > log/manipulate_link.log 2>&1
     echo "Step buildを実行します"
     python3 in_toto/demo/functionary.py --step-name build --layout suppliers_repo/layout_file/root.layout \
     --verification-keys suppliers_repo/layout_file/ecu01.pub --signing-key in_toto/demo/functionary_build/build \
     --link-dir suppliers_repo/link_metadata --metadata-directory suppliers_repo/link_metadata \
     --use-dsse --lstrip-paths suppliers_repo --base-path suppliers_repo
- }
+    python3 check_metadata.py --build > log/link.log 2>&1
+}
 do_package()
 {
+    python3 check_metadata.py --layout > log/manipulate_layout.log 2>&1
+    python3 check_metadata.py --build > log/manipulate_link.log 2>&1
     echo "Step packageを実行します"
     python3 in_toto/demo/functionary.py --step-name package --layout suppliers_repo/layout_file/root.layout \
     --verification-keys suppliers_repo/layout_file/ecu01.pub --signing-key in_toto/demo/functionary_package/package \
     --link-dir suppliers_repo/link_metadata --metadata-directory suppliers_repo/link_metadata \
     --use-dsse --lstrip-paths suppliers_repo --base-path suppliers_repo
+    python3 check_metadata.py --package > log/link.log 2>&1
 }
 do_createfp()
 {
     echo "final productsを作成します"
     bash ./suppliers_repo/create_finalproduct.sh
-    pwd
+    # pwd
     # mkdir oem_repo/final_product/ecu01
     cp -r suppliers_repo/final_product oem_repo/final_product/ecu01
 }
 do_inspect()
 {
+    python3 check_metadata.py --layout > log/manipulate_layout.log 2>&1
+    python3 check_metadata.py --fppackage > log/manipulate_link.log 2>&1
     echo "Inspectionを実行します"
     cd oem_repo/final_product/ecu01
     python3 ../../../in_toto/demo/functionary.py \
@@ -65,7 +74,10 @@ do_inspect()
 do_addartifact()
 {
     echo "artifactsをuptaneリポジトリに追加します"
-
+    cp oem_repo/final_product/ecu01/bin/update.out \
+        imagerepo/targets/update.out >> log/script.log 2>&1
+    cp oem_repo/final_product/ecu01/bin/update.out \
+        director/targets/update.out >> log/script.log 2>&1
 }
 
 # 引数なしの場合　一括実行
