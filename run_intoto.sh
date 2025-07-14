@@ -3,6 +3,7 @@
 
 # エラーが発生すれば処理中止
 set -e
+PASSWORD="vagrant"
 
 # 処理一覧
 processes=(--code --build --package --createfp --inspect --addartifact)
@@ -74,10 +75,17 @@ do_inspect()
 do_addartifact()
 {
     echo "artifactsをuptaneリポジトリに追加します"
-    cp oem_repo/final_product/ecu01/bin/update.out \
-        imagerepo/targets/update.out >> log/script.log 2>&1
-    cp oem_repo/final_product/ecu01/bin/update.out \
-        director/targets/update.out >> log/script.log 2>&1
+    # cp oem_repo/final_product/ecu01/bin/update.out \
+    #     imagerepo/targets/update.out >> log/script.log 2>&1
+    # cp oem_repo/final_product/ecu01/bin/update.out \
+    #     director/targets/update.out >> log/script.log 2>&1
+    sftp vagrant@imagerepo <<EOF
+put oem_repo/final_product/ecu01/bin/update.out imagerepo/targets/update.out
+put oem_repo/final_product/ecu01/bin/update.out director/targets/update.out
+bye
+EOF
+    # scp vagrant@imagerepo oem_repo/final_product/ecu01/bin/update.out \
+    #     imagerepo/targets/update.out
 }
 
 # 引数なしの場合　一括実行
