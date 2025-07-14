@@ -10,15 +10,23 @@ __pycache__/
 .coverage
 test/report.html
 
-*.log
+log/*.log
 suppliers_repo/layout_file/*.layout
-
+oem_repo/final_product/ecu01
 # develop_repository/
 *.link
 
 test/log/
 
 data.json
+*.log
+image_repo/metadata
+image_repo/metadata.staged
+image_repo/targets
+director_repo/111
+director_repo/112
+director_repo/113
+director_repo/democar
 
 # */final_product/
 # in-toto/develop_repository/
