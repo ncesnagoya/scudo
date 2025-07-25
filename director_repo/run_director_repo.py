@@ -36,7 +36,7 @@ def main():
 
     if args.delivering2:
         dd.init_repo()
-        dd.delivering_an_update(target="update2.txt")
+        dd.delivering_an_update('TCUdemocar', target="update2.txt")
         print("delivering2実行")
 
 
