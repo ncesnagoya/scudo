@@ -20,6 +20,9 @@ def main():
     parser.add_argument("-d", "--delivering",
                         help="delivering_an_update",
                         action="store_true")
+    parser.add_argument("-d2", "--delivering2",
+                        help="delivering_an_update",
+                        action="store_true")
     args = parser.parse_args()
 
     if args.clean:
@@ -30,6 +33,12 @@ def main():
         di.init_repo()
         di.delivering_an_update(target="update.out")
         print("delivering実行")
+
+    if args.delivering2:
+        di.init_repo()
+        di.delivering_an_update(target="update2.txt")
+        print("delivering2実行")
+
 
 if __name__ == "__main__":
     main()
