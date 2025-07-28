@@ -37,3 +37,6 @@ director_repo/democar
 # suppliers_repo/
 # imagerepo/
 # director/
+
+*/*.pkl
+*/update2.txt
