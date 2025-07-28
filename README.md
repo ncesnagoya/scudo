@@ -1,6 +1,8 @@
 # Scudo
 ## 07.28時点Uptane側実行手順
 
+1つのVMでUptaneデモを実行する。実行ブランチはscudoリポジトリ, uptaneリポジトリ（submodule）ともに「scudo_single」。
+
 ターミナルは全部で6つ用意。実行ディレクトリは「scudo/」, T1:image_repo, T2:director_repo, T3:Time server, T4:primaryECU, T5:secondaryECU, T6:メタデータ変更用. 
 ```
 # 各ターミナルを準備して初期化
