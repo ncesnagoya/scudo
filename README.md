@@ -1,5 +1,30 @@
 # Scudo
+## 07.28時点Uptane側実行手順
 
+ターミナルは全部で6つ用意。実行ディレクトリは「scudo/」, T1:image_repo, T2:director_repo, T3:Time server, T4:primaryECU, T5:secondaryECU, T6:メタデータ変更用. 
+```
+# 各ターミナルを準備して初期化
+# T1
+python3 image_repo/run_image_repo.py -c
+# T2
+python3 director_repo/run_director_repo.py -c
+# T3
+python3 primary/run_primary.py -ts
+# T4
+python3 primary/run_primary.py -i
+# T5
+python3 secondary/run_secondary.py -i
+
+# T6から実行: リポジトリでメタデータ作成
+python3 image_repo/run_image_repo.py -d
+python3 director_repo/run_director_repo.py -d
+
+# T4
+python3 primary/run_primary.py -u
+# T5
+python3 secondary/run_secondary.py -u
+
+```
 
 
 ## Getting started
