@@ -20,13 +20,15 @@ test/log/
 
 data.json
 *.log
-image_repo/metadata
-image_repo/metadata.staged
-image_repo/targets
-director_repo/111
-director_repo/112
-director_repo/113
-director_repo/democar
+imagerepo/metadata
+imagerepo/metadata.staged
+imagerepo/targets
+director/111
+director/112
+director/113
+director/democar
+primary/temp_*
+secondary/temp_*
 
 # */final_product/
 # in-toto/develop_repository/

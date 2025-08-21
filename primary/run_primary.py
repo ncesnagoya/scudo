@@ -3,20 +3,16 @@
 # echo 'export PYTHONPATH=/home/vagrant/scudo:/home/vagrant/scudo/uptane/demo:/home/vagrant/scudo/uptane:/home/vagrant/scudo/uptane/src:/home/vagrant/scudo/uptane/src/tuf' >> ~/.bashrc
 # source ~/.bashrc
 
-import sys
 import os
 import argparse
 import glob
-import uptane
 import demo
 from demo import demo_primary as dp
+from demo import demo_secondary as ds
 from shutil import rmtree
 import demo.demo_timeserver as dt
-import uptane.clients
-import uptane.common
-import tuf
-import time
-from uptane.clients import primary
+from demo import demo_director as dd
+from xmlrpc.client import ServerProxy
 
 demo.TIMESERVER_HOST = '192.168.194.20'
 demo.TIMESERVER_PORT = 30601
@@ -30,7 +26,7 @@ def main():
                         help="Clean and initialize the environment.")
     parser.add_argument("-u", "--update", help="delivering_an_update",
                         action="store_true")
-    parser.add_argument("-i", "--initdir", help="create directory",
+    parser.add_argument("-i", "--init", help="init primary",
                         action="store_true")
     parser.add_argument("-f", "--finddir", help="find latest primary directory",
                         action="store_true")
@@ -58,35 +54,87 @@ def main():
             elif os.path.isdir(path):
                 rmtree(path)
                 print(f"Deleted directory: {path}")
+        # secondaryのディレクトリ削除
+        pattern = os.path.join(
+            demo.SECONDARY_SERVER_DIR, ds.CLIENT_DIRECTORY_PREFIX + '*')
+        dirs_to_delete = glob.glob(pattern)
+
+        for path in dirs_to_delete:
+            if os.path.isfile(path):
+                os.remove(path)
+                print(f"Deleted file: {path}")
+            elif os.path.isdir(path):
+                rmtree(path)
+                print(f"Deleted directory: {path}")
+
+        # uptane/demo/pinned.json_primary_ML1voでもで使用したpinned.jsonの削除
+        pattern = os.path.join(
+            demo.DEMO_DIR, "pinned.json_primary_" + '*')
+        dirs_to_delete = glob.glob(pattern)
+
+        for path in dirs_to_delete:
+            if os.path.isfile(path):
+                os.remove(path)
+                print(f"Deleted file: {path}")
+            elif os.path.isdir(path):
+                rmtree(path)
+                print(f"Deleted directory: {path}")
+
+        # Director削除
+        base_dir = 'director'
+        dirs_to_delete = ['111', '112', '113', 'democar']
+
+        for name in dirs_to_delete:
+            path = os.path.join(base_dir, name)
+            if os.path.isfile(path):
+                os.remove(path)
+                print(f"Deleted file: {path}")
+            elif os.path.isdir(path):
+                rmtree(path)
+                print(f"Deleted directory: {path}")
+
+        # Image削除
+        base_dir = 'imagerepo'
+        dirs_to_delete = ['metadata', 'metadata.staged', 'targets']
+
+        for name in dirs_to_delete:
+            path = os.path.join(base_dir, name)
+            if os.path.isfile(path):
+                os.remove(path)
+                print(f"Deleted file: {path}")
+            elif os.path.isdir(path):
+                rmtree(path)
+                print(f"Deleted directory: {path}")
 
     if args.update:
-        # # --update時に--dirが必須なので、ここでまとめて扱う
-        # print(args.dir)
-        # if not args.dir:
-        #     raise ValueError(
-        #         "CLIENT_DIRECTORY must be specified via --dir before --update.")
+        primary_server = ServerProxy(
+            f"http://{demo.PRIMARY_SERVER_HOST}:30701/RPC2",
+            allow_none=True)
 
-        # dp.CLIENT_DIRECTORY = args.dir
-        # print(f"Using CLIENT_DIRECTORY: {dp.CLIENT_DIRECTORY}")
-
-        # dp.init_primary(dp.CLIENT_DIRECTORY)
-        dp.update_cycle()
+        primary_server.update_cycle()
         print("primaryECU updated")
 
-    if args.initdir:
+    if args.init:
         dp.clean_slate()
-        dp.update_cycle()
+        primary_server = ServerProxy(
+            f"http://{demo.PRIMARY_SERVER_HOST}:30701/RPC2",
+            allow_none=True)
+
+        primary_server.update_cycle()
 
     if args.finddir:
         get_latest_primary_directory()
 
     if args.timeserver:
-        demo.TIMESERVER_HOST = '192.168.194.20'
-        demo.TIMESERVER_PORT = 30601
+        # demo.TIMESERVER_HOST = '192.168.194.20'
+        demo.TIMESERVER_PORT = 30602
         dt.listen()
 
     if args.test:
-        print()
+        print(dd.convert_metadata_der_to_json("democar", "timestamp"))
+        print(dd.convert_metadata_der_to_json("democar", "snapshot"))
+        print(dd.convert_metadata_der_to_json("democar", "root"))
+        print(dd.convert_metadata_der_to_json("democar", "targets"))
 
     if args.download:
         print("download実行")
@@ -121,5 +169,4 @@ def get_latest_primary_directory():
 
 
 if __name__ == "__main__":
-    # dp.clean_slate()
     main()
