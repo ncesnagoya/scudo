@@ -3,27 +3,36 @@
 
 1つのVMでUptaneデモを実行する。実行ブランチはscudoリポジトリ, uptaneリポジトリ（submodule）ともに「scudo_single」。
 
-ターミナルは全部で6つ用意。実行ディレクトリは「scudo/」, T1:image_repo, T2:director_repo, T3:Time server, T4:primaryECU, T5:secondaryECU, T6:メタデータ変更用. 
+必要なVM: develop(GUI), vehicle(CUI)
+
+ターミナルは全部で8つ用意。実行ディレクトリは「scudo/」, T1:image_repo, T2:director_repo, T3:Time server, T4:primaryECU, T5:secondaryECU, T6:メタデータ変更用. 
 ```
-# 各ターミナルを準備して初期化
-# T1
-python3 image_repo/run_image_repo.py -c
-# T2
-python3 director_repo/run_director_repo.py -c
-# T3
+# 各ターミナルを準備して初期化（T02~08までを立ち上げる）
+# T02 imagerepo ※developVMからvehicleVMへssh接続必要 
+python3 imagerepo/run_image_repo.py -i
+# T03 directorrepo ※developVMからvehicleVMへssh接続必要
+python3 director/run_director_repo.py -i
+# T04 time server
 python3 primary/run_primary.py -ts
-# T4
+# T05 primary ※developVMからvehicleVMへssh接続必要
 python3 primary/run_primary.py -i
-# T5
+# T06 secondary ※developVMからvehicleVMへssh接続必要
 python3 secondary/run_secondary.py -i
+# T07 attacker
 
-# T6から実行: リポジトリでメタデータ作成
-python3 image_repo/run_image_repo.py -d
-python3 director_repo/run_director_repo.py -d
+# T08 実行用
 
-# T4
+# 以下T08から実行する
+# 初期メタデータをECUに格納
 python3 primary/run_primary.py -u
-# T5
+python3 secondary/run_secondary.py -u
+
+# リポジトリでメタデータ作成
+python3 imagerepo/run_image_repo.py -d update.out
+python3 director/run_director_repo.py -d update.out
+
+# ECU側で更新
+python3 primary/run_primary.py -u
 python3 secondary/run_secondary.py -u
 
 ```

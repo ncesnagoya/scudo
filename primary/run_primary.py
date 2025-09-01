@@ -127,7 +127,7 @@ def main():
 
     if args.timeserver:
         # demo.TIMESERVER_HOST = '192.168.194.20'
-        demo.TIMESERVER_PORT = 30602
+        # demo.TIMESERVER_PORT = 30602
         dt.listen()
 
     if args.test:
