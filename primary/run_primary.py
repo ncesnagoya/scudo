@@ -69,7 +69,7 @@ def main():
 
         # uptane/demo/pinned.json_primary_ML1voでもで使用したpinned.jsonの削除
         pattern = os.path.join(
-            demo.DEMO_DIR, "pinned.json_primary_" + '*')
+            demo.DEMO_DIR, "pinned.json_" + '*')
         dirs_to_delete = glob.glob(pattern)
 
         for path in dirs_to_delete:

@@ -16,7 +16,8 @@ def main():
                         action="store_true")
     parser.add_argument("-i", "--init",
                         help="init image repository.", action="store_true")
-    parser.add_argument("-d", "--delivering", type=str,
+    parser.add_argument("-d", "--delivering",
+                        nargs="?", const="firmware.img",
                         help="delivering_an_update")
     args = parser.parse_args()
 
