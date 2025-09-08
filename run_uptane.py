@@ -108,30 +108,34 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("-c", "--clean", action="store_true",
                         help="Clean and initialize the environment.")
+    parser.add_argument("-o", "--open", action="store_true",
+                        help="Clean and initialize the environment.")
     args = parser.parse_args()
 
     # (タイトル, SSHホスト, tmuxセッション名, x, y, width, height, 初期コマンド)
     r_windows = [
-        ("T02: imagerepo", "vagrant@vehicle", "imagerepo", 450, 0, 700, 450,
+        ("T02: imagerepo", "vagrant@vehicle", "imagerepo", 450, 0, 400, 500,
             "cd ~/scudo && python3 imagerepo/run_image_repo.py -i"),
-        ("T03: directorrepo", "vagrant@vehicle", "director", 450, 600, 700, 450,
+        ("T03: directorrepo", "vagrant@vehicle", "director", 800, 0, 400, 500,
             "cd ~/scudo && python3 director/run_director_repo.py -i")
     ]
 
-    t_window = ("T04: timeserver", None, "timeserver", 450, 400, 350, 250,
+    t_window = ("T04: timeserver", None, "timeserver", 0, 0, 400, 300,
                 "cd ~/scudo && python3 primary/run_primary.py -ts")
-    e_window = ("T08: exec", "vagrant@vehicle", "exec", 0, 600, 450, 450,
+    e_window = ("T09: exec", "vagrant@vehicle", "exec", 0, 0, 450, 550,
                 "cd ~/scudo")
 
     v_windows = [
-        ("T05: primary", "vagrant@vehicle", "primary", 1200, 200, 850, 450,
+        ("T05: primary", "vagrant@vehicle", "primary", 400, 650, 800, 550,
             "cd ~/scudo"),
-        ("T06: secondary", "vagrant@vehicle", "secondary", 1200, 600, 850, 450,
+        ("T06: secondary", "vagrant@vehicle", "secondary", 1200, 0, 800, 530,
             "cd ~/scudo"),
+        ("T07: secondary2", "vagrant@vehicle", "secondary2",
+         1200, 600, 800, 530, "cd ~/scudo"),
     ]
 
-    # a_window = ("T07: attacker", "vagrant@attacker", "attacker",
-    #             1100, 0, 820, 200, "cd scudo && ./attack.sh")
+    a_window = ("T08: attacker", "vagrant@vehicle", "attacker",
+                0, 500, 400, 500, "cd scudo && ./attack.sh")
 
     # d_window = ("T01: develop", None, "develop", 0, 0, 600, 500,
     #             "cd scudo && ./run.sh")
@@ -142,7 +146,7 @@ def main():
 
     # 初期化（開いているセッション終了と不要なターミナル削除）
     send_command_to_tmux("vagrant@vehicle", "primary", "python3 primary/run_primary.py -c")
-    all_windows = r_windows + [t_window] + [e_window] + v_windows
+    all_windows = r_windows + [t_window] + [e_window] + v_windows + [a_window]
     for terminal_title, host, session_name, x, y, w, h, cmds in all_windows:
         close_tmux_session(host, session_name)
 
@@ -153,19 +157,27 @@ def main():
         print("初期化のみ実行")
         sys.exit(0)
 
-    # ターミナル準備SSH接続
     for terminal_title, host, session_name, x, y, w, h, cmds in all_windows:
         # 1. ターミナルを開き SSH 接続 + tmux セッション作成
         open_ssh_terminal(host, session_name, terminal_title, x, y, w, h)
+
+    if args.open:
+        subprocess.run(["tmux", "attach", "-t", "demo"])
+        print("初期化とターミナルの立ち上げを実行")
+        sys.exit(0)
+
+    # ターミナル準備SSH接続
+    for terminal_title, host, session_name, x, y, w, h, cmds in all_windows:
         send_command_to_tmux(host, session_name, cmds)
         print(f"[{terminal_title}] を立ち上げ {cmds} を実行しました")
         # 少し待つ（SSH 接続が確立するまで）
-        time.sleep(8)
+        time.sleep(5)
 
     # 自動車初期化
     initv_cmds = [
         "python3 primary/run_primary.py -i",
-        "python3 secondary/run_secondary.py -i"
+        "python3 secondary/run_secondary.py -i",
+        "python3 secondary/run_secondary.py -i2"
     ]
     for win, cmd in zip(v_windows, initv_cmds):
         terminal_title, host, session_name, x, y, w, h, _ = win
@@ -181,15 +193,17 @@ def main():
     cmd_groups = [
         ("update", [
             "python3 primary/run_primary.py -u",
-            "python3 secondary/run_secondary.py -u"
+            "python3 secondary/run_secondary.py -u",
+            "python3 secondary/run_secondary.py -u2"
         ]),
         ("delivery", [
-            "python3 imagerepo/run_image_repo.py -d update.out",
-            "python3 director/run_director_repo.py -d update.out"
+            "python3 imagerepo/run_image_repo.py -d update.txt",
+            "python3 director/run_director_repo.py -d update.txt"
         ]),
         ("update", [
             "python3 primary/run_primary.py -u",
-            "python3 secondary/run_secondary.py -u"
+            "python3 secondary/run_secondary.py -u",
+            "python3 secondary/run_secondary.py -u2"
         ])
     ]
 
@@ -203,7 +217,6 @@ def main():
                 time.sleep(15)  # SSH接続や処理待機
             else:
                 time.sleep(5)
-
 
 
 if __name__ == "__main__":
