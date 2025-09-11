@@ -8,6 +8,7 @@ import argparse
 from demo import demo_director as dd
 from xmlrpc.client import ServerProxy
 import demo
+from shutil import rmtree
 
 
 def main():
@@ -22,8 +23,10 @@ def main():
     parser.add_argument("-d2", "--delivering2",
                         nargs="?", const="firmware.img",
                         help="delivering_an_update")
-    parser.add_argument("-c", "--clear_vehicle_targets", action="store_true",
+    parser.add_argument("-ct", "--clear_vehicle_targets", action="store_true",
                         help="clear_vehicle_targets")
+    parser.add_argument("-c", "--clean", action="store_true",
+                        help="Clean and initialize the environment.")
     parser.add_argument("-dtj", "--der_to_json", nargs="?",
                         help="init director repository")
     parser.add_argument("-jtd", "--json_to_der", nargs="?",
@@ -63,6 +66,19 @@ def main():
             allow_none=True)
         server.clear_vehicle_targets(vin)
         print("Director repositoryのtargetsを削除しました")
+
+    if args.clean:
+        base_dir = 'director'
+        dirs_to_delete = ['111', '112', '113', 'democar']
+
+        for name in dirs_to_delete:
+            path = os.path.join(base_dir, name)
+            if os.path.isfile(path):
+                os.remove(path)
+                print(f"Deleted file: {path}")
+            elif os.path.isdir(path):
+                rmtree(path)
+                print(f"Deleted directory: {path}")
 
     if args.der_to_json:
         dd.convert_metadata_der_to_json(vin, args.der_to_json)
