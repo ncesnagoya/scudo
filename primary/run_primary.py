@@ -80,31 +80,31 @@ def main():
                 rmtree(path)
                 print(f"Deleted directory: {path}")
 
-        # Director削除
-        base_dir = 'director'
-        dirs_to_delete = ['111', '112', '113', 'democar']
+        # # Director削除
+        # base_dir = 'director'
+        # dirs_to_delete = ['111', '112', '113', 'democar']
 
-        for name in dirs_to_delete:
-            path = os.path.join(base_dir, name)
-            if os.path.isfile(path):
-                os.remove(path)
-                print(f"Deleted file: {path}")
-            elif os.path.isdir(path):
-                rmtree(path)
-                print(f"Deleted directory: {path}")
+        # for name in dirs_to_delete:
+        #     path = os.path.join(base_dir, name)
+        #     if os.path.isfile(path):
+        #         os.remove(path)
+        #         print(f"Deleted file: {path}")
+        #     elif os.path.isdir(path):
+        #         rmtree(path)
+        #         print(f"Deleted directory: {path}")
 
-        # Image削除
-        base_dir = 'imagerepo'
-        dirs_to_delete = ['metadata', 'metadata.staged', 'targets']
+        # # Image削除
+        # base_dir = 'imagerepo'
+        # dirs_to_delete = ['metadata', 'metadata.staged', 'targets']
 
-        for name in dirs_to_delete:
-            path = os.path.join(base_dir, name)
-            if os.path.isfile(path):
-                os.remove(path)
-                print(f"Deleted file: {path}")
-            elif os.path.isdir(path):
-                rmtree(path)
-                print(f"Deleted directory: {path}")
+        # for name in dirs_to_delete:
+        #     path = os.path.join(base_dir, name)
+        #     if os.path.isfile(path):
+        #         os.remove(path)
+        #         print(f"Deleted file: {path}")
+        #     elif os.path.isdir(path):
+        #         rmtree(path)
+        #         print(f"Deleted directory: {path}")
 
     if args.update:
         primary_server = ServerProxy(
