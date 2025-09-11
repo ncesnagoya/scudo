@@ -106,6 +106,11 @@ if [ $# -eq 1 ] && [ "$1" = "--stepall" ]; then
   do_package
   exit 0
   
+if [ $# -eq 1 ] && [ "$1" = "--stepall" ]; then
+  echo "初期化を実行"
+  python3 run_intoto.py -c
+  exit 0
+
 elif [ $# -eq 1 ]; then
     echo "引数が1つ"
     fn="${functionary[$1]}"
