@@ -7,6 +7,7 @@ DIRECTOR="directorrepo"
 VEHICLE="vehicle"
 ATTACKER="attacker"
 TARGET="firmware.img"
+TARGET2="firmware2.img"
 
 exec_primary_update() {
     ssh ${USER}@${VEHICLE} "
@@ -34,7 +35,7 @@ exec_secondaryB_update() {
         hostname;
         export PYTHONPATH=/home/vagrant/scudo:/home/vagrant/scudo/uptane/demo:/home/vagrant/scudo/uptane:/home/vagrant/scudo/uptane/src:/home/vagrant/scudo/uptane/src/tuf;
         cd ~/scudo; 
-        python3 primary/run_primary.py -u2
+        python3 secondary/run_secondary.py -u2
     "
 }
 
@@ -57,6 +58,27 @@ exec_delivering_director() {
         cd ~/scudo;
         echo 'python3 director/run_director_repo.py -d ${TARGET}';
         python3 director/run_director_repo.py -d ${TARGET}
+    "
+}
+
+exec_delivering_for_2secondaries() {
+    ssh ${USER}@${IMAGEREPO} "
+        echo 'SSH connection OK';
+        hostname;
+        export PYTHONPATH=/home/vagrant/scudo:/home/vagrant/scudo/uptane/demo:/home/vagrant/scudo/uptane:/home/vagrant/scudo/uptane/src:/home/vagrant/scudo/uptane/src/tuf;
+        cd ~/scudo;
+        echo 'python3 imagerepo/run_image_repo.py -d ${TARGET}';
+        python3 imagerepo/run_image_repo.py -d ${TARGET};
+        python3 imagerepo/run_image_repo.py -d ${TARGET2}
+    "
+    ssh ${USER}@${DIRECTOR} "
+        echo 'SSH connection OK';
+        hostname;
+        export PYTHONPATH=/home/vagrant/scudo:/home/vagrant/scudo/uptane/demo:/home/vagrant/scudo/uptane:/home/vagrant/scudo/uptane/src:/home/vagrant/scudo/uptane/src/tuf;
+        cd ~/scudo;
+        echo 'python3 director/run_director_repo.py -d ${TARGET}';
+        python3 director/run_director_repo.py -d ${TARGET};
+        python3 director/run_director_repo.py -d2 ${TARGET2}
     "
 }
 
@@ -90,9 +112,6 @@ clean_vehicle() {
     "
 }
 
-# cmd=(--update_p --update_sA --update_sB --delivering_A --delivering_B --delivering_C --clean)
-
-
 if [ $# -lt 1 ]; then
     echo "Usage: $0 {--update_p --update_sA --update_sB --delivering_A --delivering_B --delivering_C --clean}"
     exit 1
@@ -116,7 +135,6 @@ case "$1" in
 
     --delivering_A )
         echo ">>>  Image repositoryでメタデータ作成"
-        TARGET="update.bin"
         exec_delivering_imagerepo
         echo ">>>  Director repositoryでメタデータ作成"
         exec_delivering_director
@@ -124,17 +142,15 @@ case "$1" in
 
     --delivering_B )
         echo ">>>  Image repositoryでメタデータ作成"
+        TARGET="update.bin"
         exec_delivering_imagerepo
         echo ">>>  Director repositoryでメタデータ作成"
         exec_delivering_director
         ;; 
 
     --delivering_C )
-        echo ">>>  Image repositoryでメタデータ作成"
-        TARGET="firmware2.img"
-        exec_delivering_imagerepo
-        echo ">>>  Director repositoryでメタデータ作成"
-        exec_delivering_director
+        echo ">>>  Image repositoryとDirector repositoryで2つのSecondaryメタデータを作成"
+        exec_delivering_for_2secondaries
         ;; 
 
     --clean )
