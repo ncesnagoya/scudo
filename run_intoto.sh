@@ -4,6 +4,12 @@
 # エラーが発生すれば処理中止
 set -e
 PASSWORD="vagrant"
+TARGETFILE="oem_repo/final_product/ecu01/bin/update.out"
+TARGET_NAME="update.bin"
+USER="vagrant"
+IMAGEREPO="imagerepo"
+DIRECTOR="directorrepo"
+CONTENT="update file"
 
 # 処理一覧
 processes=(--code --build --package --createfp --inspect --addartifact)
@@ -75,13 +81,20 @@ do_inspect()
 do_addartifact()
 {
     echo "artifactsをuptaneリポジトリに追加します"
-    # cp oem_repo/final_product/ecu01/bin/update.out \
-    #     imagerepo/targets/update.out >> log/script.log 2>&1
-    # cp oem_repo/final_product/ecu01/bin/update.out \
-    #     director/targets/update.out >> log/script.log 2>&1
-    sftp vagrant@imagerepo <<EOF
-put oem_repo/final_product/ecu01/bin/update.out imagerepo/targets/update.out
-put oem_repo/final_product/ecu01/bin/update.out director/targets/update.out
+    # .out を .bin にコピー
+    TARGET_PATH="$(dirname "$TARGETFILE")/$TARGET_NAME"
+    cp "$TARGETFILE" "$TARGET_PATH"
+
+    # 上書きとテキスト書き込み
+    > "$TARGET_PATH"
+    echo -n "$CONTENT" > "$TARGET_PATH"
+
+    sftp ${USER}@${IMAGEREPO} <<EOF
+put $TARGET_PATH /home/vagrant/scudo/imagerepo/update.bin
+bye
+EOF
+    sftp ${USER}@${DIRECTOR} <<EOF
+put $TARGET_PATH /home/vagrant/scudo/director/update.bin
 bye
 EOF
     # scp vagrant@imagerepo oem_repo/final_product/ecu01/bin/update.out \
