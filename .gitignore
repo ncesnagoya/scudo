@@ -41,4 +41,5 @@ secondary/temp_*
 # director/
 
 */*.pkl
-*/update2.txt
+*/update.bin
+firrmware.img
