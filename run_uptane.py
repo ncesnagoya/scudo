@@ -183,8 +183,12 @@ def main():
     sys.stdout.write("\033]0;develop\007")
     sys.stdout.flush()
 
-    send_command_to_tmux(f"{VAGRANT}@{VEHICLE}", PRIMARY,
-                         "python3 primary/run_primary.py -c")
+    # 初期化：デモで作成したファイルを削除
+    clean_cmd = [["./run_uptane.sh", "--clean"]]
+    for cmd in clean_cmd:
+        print("running:", cmd)
+        subprocess.run(cmd, check=True)
+        time.sleep(8)
 
     # 1. 初期化（開いているセッション終了と不要なターミナル削除）
     for terminal_title, host, session_name, x, y, w, h, cmds in ALL_WINDOWS:
