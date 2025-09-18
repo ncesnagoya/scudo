@@ -14,6 +14,8 @@ import subprocess
 import argparse
 import sys
 import shlex
+import demo
+from xmlrpc.client import ServerProxy
 
 VAGRANT = "vagrant"
 IMAGEREPO = "imagerepo"
@@ -40,26 +42,8 @@ ALL_WINDOWS = [
     (SECONDARY_B, f"{VAGRANT}@{VEHICLE}", SECONDARY_B, 1200, 600, 800, 530,
      "cd ~/scudo"),
     (ATTACKER, f"{VAGRANT}@{ATTACKER}", ATTACKER, 0, 500, 400, 550,
-     "cd scudo && ./attack.sh")
+     "cd ~/scudo")
 ]
-
-# commands
-# INITV_CMD = [
-#     "python3 primary/run_primary.py -i",
-#     "python3 secondary/run_secondary.py -i",
-#     "python3 secondary/run_secondary.py -i2"
-# ]
-# RESET_CMD = "python3 primary/run_primary.py -c"
-# PUPDATE_CMD = "python3 primary/run_primary.py -u"
-# SAUPDATE_CMD = "python3 secondary/run_secondary.py -u"
-# SBUPDATE_CMD = "python3 secondary/run_secondary.py -u2"
-# IDELIVERY_CMD = "python3 imagerepo/run_image_repo.py -d update.bin"
-# DDELIVERY_CMD = "python3 director/run_director_repo.py -d update.bin"
-
-def run(cmd, check=False, shell=False):
-    """簡易ラッパー"""
-    return subprocess.run(cmd, check=check, shell=shell, stdout=subprocess.PIPE,
-                          stderr=subprocess.PIPE, text=True)
 
 
 def open_ssh_terminal(host, session_name, terminal_title, x, y, w, h, startup_cmd=None):
@@ -75,14 +59,15 @@ def open_ssh_terminal(host, session_name, terminal_title, x, y, w, h, startup_cm
         ssh_cmd = f"ssh -t {shlex.quote(host)} {shlex.quote(remote_cmd)}"
 
     print(ssh_cmd)
-    subprocess.Popen([
-        "gnome-terminal", "--title", terminal_title, "--", "bash", "-c", ssh_cmd])
+    subprocess.Popen(["gnome-terminal", "--title", terminal_title,
+                      "--", "bash", "-c", ssh_cmd])
 
     # ウィンドウが現れるまでリトライして待つ（wmctrl で見つかるまで）
     for i in range(15):
         time.sleep(0.5)
         try:
-            r = run(["wmctrl", "-l"])
+            r = subprocess.run(["wmctrl", "-l"], stdout=subprocess.PIPE,
+                               stderr=subprocess.PIPE, text=True)
             for line in r.stdout.splitlines():
                 # タイトル部分を取り出す
                 parts = line.split()
@@ -177,8 +162,53 @@ def main():
                         help="Clean and initialize the environment.")
     parser.add_argument("-o", "--open", action="store_true",
                         help="Clean and initialize the environment.")
+    parser.add_argument("-unk", "--undo_without_key_attack",
+                        help="undo Arbitrary software attack(without key)",
+                        nargs="?", const="firmware.img")
+    parser.add_argument("-ur", "--undo_rollback_attack", action="store_true",
+                        help="undo rollback_attack")
+    parser.add_argument("-um", "--undo_mix_and_match_attack",
+                        help="undo mix and match attack",
+                        nargs="?", const="firmware.img")
     args = parser.parse_args()
 
+    """
+    攻撃からの回復
+    """
+    vin = 'democar'
+    # ecu_serial = 'TCUdemocar'
+
+    # Arbitrary Software Attack(鍵流出無し)からの回復
+    if args.undo_without_key_attack:
+        server = ServerProxy(
+            f"http://{demo.DIRECTOR_SERVER_HOST}:{demo.DIRECTOR_SERVER_PORT}/RPC2",
+            allow_none=True)
+        server.undo_sign_without_compromised_keys_attack(
+            vin, args.undo_without_key_attack)
+        print("Arbitrary software attack(鍵流出なし)改ざんからの回復")
+        sys.exit(0)
+
+    # rollback attackからの回復
+    if args.undo_rollback_attack:
+        server = ServerProxy(
+            f"http://{demo.DIRECTOR_SERVER_HOST}:{demo.DIRECTOR_SERVER_PORT}/RPC2",
+            allow_none=True)
+        server.restore_metadata(vin)
+        print("replayからの回復")
+        sys.exit(0)
+
+    # mix and match attackからの回復
+    if args.undo_mix_and_match_attack:
+        server = ServerProxy(
+            f"http://{demo.DIRECTOR_SERVER_HOST}:{demo.DIRECTOR_SERVER_PORT}/RPC2",
+            allow_none=True)
+        server.undo_mix_and_match_attack(args.undo_mix_and_match_attack)
+        print("mix and match攻撃からの回復")
+        sys.exit(0)
+
+    """
+    以下一括実行
+    """
     # 実行ターミナルのタイトルをdevelopに設定
     sys.stdout.write("\033]0;develop\007")
     sys.stdout.flush()
@@ -209,26 +239,17 @@ def main():
     for title, host, session, *_ in ALL_WINDOWS:
         ensure_tmux_session(host, session)
 
-    # 引数--open指定時: 初期化と新規ターミナルの立ち上げを実行
-    if args.open:
-        subprocess.run(["tmux", "attach", "-t", "demo"])
-        print("初期化とターミナルの立ち上げを実行")
-
-    # ターミナル準備SSH接続
+    # 4.ターミナル準備SSH接続
     for terminal_title, host, session_name, x, y, w, h, cmds in ALL_WINDOWS:
         send_command_to_tmux(host, session_name, cmds)
         print(f"[{terminal_title}] を立ち上げ {cmds} を実行しました")
         # 少し待つ（SSH 接続が確立するまで）
         time.sleep(5)
 
-    # 4. 各セッションへコマンド送信の例
-    # ここでは事前に作った辞書やリストに従って送る
-    # 例: initial commands for vehicle windows
-
     # マッピング: terminal title -> (host, session)
     mapping = {title: (host, session) for (title, host, session, *_) in ALL_WINDOWS}
 
-    # Primary,secondaryの初期化と更新
+    # 5.Primary,secondaryの初期化と更新
     init_cmds = {
         PRIMARY: "python3 primary/run_primary.py -i",
         SECONDARY_A: "python3 secondary/run_secondary.py -i",
@@ -245,97 +266,29 @@ def main():
         ["./run_uptane.sh", "--update_sA"],
         ["./run_uptane.sh", "--update_sB"],
     ]
-
     for cmd in update_cmd:
         print("running:", cmd)
         subprocess.run(cmd, check=True)
         time.sleep(10)
 
-    delivering_cmd = [["./run_uptane.sh", "--delivering_A"]]
+    # 引数--open指定時: 初期化と新規ターミナルの立ち上げを実行
+    if args.open:
+        subprocess.run(["tmux", "attach", "-t", "demo"])
+        print("初期化とターミナルの立ち上げを実行")
+        sys.exit(0)
 
+    # 6.各リポジトリでtargetに対して新規メタデータを準備
+    delivering_cmd = [["./run_uptane.sh", "--delivering_A"]]
     for cmd in delivering_cmd:
         print("running:", cmd)
         subprocess.run(cmd, check=True)
         time.sleep(8)
 
+    # 7.更新
     for cmd in update_cmd:
         print("running:", cmd)
         subprocess.run(cmd, check=True)
         time.sleep(10)
-
-
-    # # 初期化：vehicle側の更新
-    # update_cmd = {
-    #     PRIMARY: "python3 primary/run_primary.py -u",
-    #     SECONDARY_A: "python3 secondary/run_secondary.py -u",
-    #     SECONDARY_B: "python3 secondary/run_secondary.py -u2"
-    # }
-    # for term, cmd in update_cmd.items():
-    #     host, sess = mapping[term]
-    #     send_command_to_tmux(host, sess, cmd)
-    #     print(f"[{term}] sent: {cmd}")
-    #     time.sleep(15)
-
-    # # repositoryのメタデータ作成
-    # delivery_cmd = {
-    #     IMAGEREPO: "python3 imagerepo/run_image_repo.py -d update.bin",
-    #     DIRECTOR: "python3 director/run_director_repo.py -d update.bin"
-    # }
-    # for term, cmd in delivery_cmd.items():
-    #     host, sess = mapping[term]
-    #     send_command_to_tmux(host, sess, cmd)
-    #     print(f"{term}で{cmd} を実行しました")
-    #     time.sleep(5)
-
-    # # vehicle側の更新
-    # update_cmd = {
-    #     PRIMARY: "python3 primary/run_primary.py -u",
-    #     SECONDARY_A: "python3 secondary/run_secondary.py -u",
-    #     SECONDARY_B: "python3 secondary/run_secondary.py -u2"
-    # }
-    # for term, cmd in update_cmd.items():
-    #     host, sess = mapping[term]
-    #     send_command_to_tmux(host, sess, cmd)
-    #     print(f"[{term}] sent: {cmd}")
-    #     time.sleep(8)
-
-    # # ターミナル準備SSH接続
-    # for terminal_title, host, session_name, x, y, w, h, cmds in all_windows:
-    #     send_command_to_tmux(host, session_name, cmds)
-    #     print(f"[{terminal_title}] を立ち上げ {cmds} を実行しました")
-    #     # 少し待つ（SSH 接続が確立するまで）
-    #     time.sleep(5)
-
-    # # 自動車初期化
-    # for win, cmd in zip(VEHICLE_WINDOWS, INITV_CMD):
-    #     terminal_title, host, session_name, x, y, w, h, _ = win
-    #     # 2. 任意のコマンドを順次送信
-    #     send_command_to_tmux(host, session_name, cmd)
-    #     print(f"[{terminal_title}] で {cmd} を実行しました")
-    #     # 少し待つ（SSH 接続が確立するまで）
-    #     time.sleep(8)
-
-    # # 初期化時の更新
-    # # terminal_title, host, session_name, x, y, w, h, cmds = e_window
-    # update_cmd = {PRIMARY: PUPDATE_CMD,
-    #               SECONDARY_A: SAUPDATE_CMD, SECONDARY_B: SBUPDATE_CMD}
-    # for terminal, cmd in update_cmd.items():
-    #     send_command_to_tmux(None, session_name, cmd)
-    #     print(f"{terminal}で{cmd} を実行しました")
-    #     time.sleep(10)  # SSH接続や処理待機
-
-    # # repositoryのメタデータ作成
-    # delivery_cmd = {IMAGEREPO: IDELIVERY_CMD, DIRECTOR: DDELIVERY_CMD}
-    # for terminal, cmd in delivery_cmd.items():
-    #     send_command_to_tmux(None, session_name, cmd)
-    #     print(f"{terminal}で{cmd} を実行しました")
-    #     time.sleep(10)  # SSH接続や処理待機
-
-    # # ECUの更新
-    # for terminal, cmd in update_cmd.items():
-    #     send_command_to_tmux(None, session_name, cmd)
-    #     print(f"{terminal}で{cmd} を実行しました")
-    #     time.sleep(10)  # SSH接続や処理待機
 
 
 if __name__ == "__main__":

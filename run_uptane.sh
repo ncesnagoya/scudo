@@ -118,6 +118,15 @@ if [ $# -lt 1 ]; then
 fi
 
 case "$1" in
+    --update )
+        echo ">>>  Primary ECUの更新"
+        exec_primary_update
+        echo ">>>  secondaryA ECUの更新"
+        exec_secondaryA_update
+        echo ">>>  secondaryB ECUの更新"
+        exec_secondaryB_update
+        ;;
+
     --update_p )
         echo ">>>  Primary ECUの更新"
         exec_primary_update

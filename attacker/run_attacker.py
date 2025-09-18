@@ -5,7 +5,6 @@
 
 import argparse
 import demo
-from demo import demo_director as dd
 from xmlrpc.client import ServerProxy
 
 
@@ -16,9 +15,9 @@ def main():
     parser.add_argument("-nk", "--without_key_attack",
                         help="Arbitrary software attack(without key)",
                         nargs="?", const="firmware.img")
-    parser.add_argument("-unk", "--undo_without_key_attack",
-                        help="undo Arbitrary software attack(without key)",
-                        nargs="?", const="firmware.img")
+    # parser.add_argument("-unk", "--undo_without_key_attack",
+    #                     help="undo Arbitrary software attack(without key)",
+    #                     nargs="?", const="firmware.img")
     parser.add_argument("-dk", "--director_key_attack",
                         help="Arbitrary software attack(director key)",
                         nargs="?", const="firmware.img")
@@ -27,14 +26,14 @@ def main():
                         nargs="?", const="firmware.img")
     parser.add_argument("-r", "--rollback_attack", action="store_true",
                         help="rollback_attack")
-    parser.add_argument("-ur", "--undo_rollback_attack", action="store_true",
-                        help="undo rollback_attack")
+    # parser.add_argument("-ur", "--undo_rollback_attack", action="store_true",
+    #                     help="undo rollback_attack")
     parser.add_argument("-m", "--mix_and_match_attack",
                         help="mix and match attack",
                         nargs="?", const="firmware.img")
-    parser.add_argument("-um", "--undo_mix_and_match_attack",
-                        help="undo mix and match attack",
-                        nargs="?", const="firmware.img")
+    # parser.add_argument("-um", "--undo_mix_and_match_attack",
+    #                     help="undo mix and match attack",
+    #                     nargs="?", const="firmware.img")
     args = parser.parse_args()
 
     vin = 'democar'
@@ -48,13 +47,13 @@ def main():
             vin, args.without_key_attack)
         print("Arbitrary software attack(鍵流出なし)改ざん完了")
 
-    if args.undo_without_key_attack:
-        server = ServerProxy(
-            f"http://{demo.DIRECTOR_SERVER_HOST}:{demo.DIRECTOR_SERVER_PORT}/RPC2",
-            allow_none=True)
-        server.undo_sign_without_compromised_keys_attack(
-            vin, args.undo_without_key_attack)
-        print("Arbitrary software attack(鍵流出なし)改ざんからの回復")
+    # if args.undo_without_key_attack:
+    #     server = ServerProxy(
+    #         f"http://{demo.DIRECTOR_SERVER_HOST}:{demo.DIRECTOR_SERVER_PORT}/RPC2",
+    #         allow_none=True)
+    #     server.undo_sign_without_compromised_keys_attack(
+    #         vin, args.undo_without_key_attack)
+    #     print("Arbitrary software attack(鍵流出なし)改ざんからの回復")
 
     if args.director_key_attack:
         server = ServerProxy(
@@ -71,7 +70,7 @@ def main():
         server.add_eviltarget_and_write_to_live(args.imagerepo_key_attack)
         print("Arbitrary software attack(imagerepo鍵流出)改ざん完了")
 
-    # replay attack
+    # rollback attack
     if args.rollback_attack:
         server = ServerProxy(
             f"http://{demo.DIRECTOR_SERVER_HOST}:{demo.DIRECTOR_SERVER_PORT}/RPC2",
@@ -90,13 +89,13 @@ def main():
         server.replay_metadata(vin)
         print("replay攻撃完了")
 
-    # replay attackからの回復
-    if args.undo_rollback_attack:
-        server = ServerProxy(
-            f"http://{demo.DIRECTOR_SERVER_HOST}:{demo.DIRECTOR_SERVER_PORT}/RPC2",
-            allow_none=True)
-        server.restore_metadata(vin)
-        print("replayからの回復")
+    # # rollback attackからの回復
+    # if args.undo_rollback_attack:
+    #     server = ServerProxy(
+    #         f"http://{demo.DIRECTOR_SERVER_HOST}:{demo.DIRECTOR_SERVER_PORT}/RPC2",
+    #         allow_none=True)
+    #     server.restore_metadata(vin)
+    #     print("replayからの回復")
 
     # mix and match attackからの回復
     if args.mix_and_match_attack:
@@ -118,13 +117,13 @@ def main():
         dserver.mix_and_match_attack(args.mix_and_match_attack)
         print("mix and match攻撃完了")
 
-    # mix and match attackからの回復
-    if args.undo_mix_and_match_attack:
-        server = ServerProxy(
-            f"http://{demo.DIRECTOR_SERVER_HOST}:{demo.DIRECTOR_SERVER_PORT}/RPC2",
-            allow_none=True)
-        server.undo_mix_and_match_attack(args.undo_mix_and_match_attack)
-        print("mix and match攻撃からの回復")
+    # # mix and match attackからの回復
+    # if args.undo_mix_and_match_attack:
+    #     server = ServerProxy(
+    #         f"http://{demo.DIRECTOR_SERVER_HOST}:{demo.DIRECTOR_SERVER_PORT}/RPC2",
+    #         allow_none=True)
+    #     server.undo_mix_and_match_attack(args.undo_mix_and_match_attack)
+    #     print("mix and match攻撃からの回復")
 
 
 if __name__ == "__main__":
