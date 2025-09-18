@@ -28,14 +28,10 @@ def main():
                         action="store_true")
     parser.add_argument("-i", "--init", help="init primary",
                         action="store_true")
-    parser.add_argument("-f", "--finddir", help="find latest primary directory",
-                        action="store_true")
-    parser.add_argument('--dir', type=str,
-                        help='Use specific CLIENT_DIRECTORY')
     parser.add_argument("-ts", "--timeserver", action="store_true",
                         help='initialize the timeserver')
-    parser.add_argument("-t", "--test", action="store_true",
-                        help='')
+    parser.add_argument("-dt", "--delete_target", action="store_true",
+                        help='delete to target')
     parser.add_argument("-d", "--download", action="store_true",
                         help='httpで他VMからファイルをダウンロード')
     args = parser.parse_args()
@@ -107,6 +103,9 @@ def main():
         #         print(f"Deleted directory: {path}")
 
     if args.update:
+        # update毎にtargetファイルを削除
+        delete_target()
+
         primary_server = ServerProxy(
             f"http://{demo.PRIMARY_SERVER_HOST}:30701/RPC2",
             allow_none=True)
@@ -122,50 +121,37 @@ def main():
 
         primary_server.update_cycle()
 
-    if args.finddir:
-        get_latest_primary_directory()
-
     if args.timeserver:
         # demo.TIMESERVER_HOST = '192.168.194.20'
         # demo.TIMESERVER_PORT = 30602
         dt.listen()
 
-    if args.test:
-        print(dd.convert_metadata_der_to_json("democar", "timestamp"))
-        print(dd.convert_metadata_der_to_json("democar", "snapshot"))
-        print(dd.convert_metadata_der_to_json("democar", "root"))
-        print(dd.convert_metadata_der_to_json("democar", "targets"))
-
-    if args.download:
-        print("download実行")
-        dp.download_file(
-            server_url="http://192.168.194.21:30301",
-            remote_path="/home/vagrant/scudo/image_repo/metadata/root.der",
-            local_path="/home/vagrant/scudo/primary/image_repo/current"
-        )
-        data = dp.download_file_http("http://192.168.194.21:30301/metadata/root.der")
-        print(data)
-
-        # DirectorRepoからもダウンロードする
-        dp.download_file(
-            server_url="http://192.168.194.22:30401",  # ←DirectorRepoのXML-RPCサーバがこのポートで立っている前提
-            remote_path="/home/vagrant/scudo/director_repo/democar/metadata/root.der",
-            local_path="/home/vagrant/scudo/director_repo/democar/metadata/root.der"
-        )
-        # key_timeserver_pub = demo.import_public_key('timeserver')
+    if args.delete_target:
+        delete_target()
 
 
-def get_latest_primary_directory():
-    pattern = os.path.join(
-        demo.PRIMARY_SERVER_DIR, dp.CLIENT_DIRECTORY_PREFIX + '*')
-    dirs = glob.glob(pattern)
-    if not dirs:
-        raise FileNotFoundError(
-            dp.CLIENT_DIRECTORY_PREFIX, "プレフィックスのディレクトリが見つかりません。")
-    # 最新の（最も新しく作成された）ディレクトリを選ぶ
-    latest_dir = max(dirs, key=os.path.getctime)
-    # print文で最新の1行だけを返す
-    print(latest_dir)
+def delete_target():
+    # primary側のtrgetsを削除
+    for targets_dir in glob.glob("primary/temp_*/targets"):
+        for entry in os.listdir(targets_dir):
+            path = os.path.join(targets_dir, entry)
+            if os.path.isfile(path) or os.path.islink(path):
+                os.remove(path)
+            elif os.path.isdir(path):
+                rmtree(path)
+
+    # secondary側のtrgetsを削除
+    patterns = [
+        "secondary/temp_*/*.bin",
+        "secondary/temp_*/*.img",
+        "secondary/temp_*/*.txt",
+        ]
+    for pattern in patterns:
+        for targets_dir in glob.glob(pattern):
+            if os.path.isfile(targets_dir) or os.path.islink(targets_dir):
+                os.remove(targets_dir)
+            elif os.path.isdir(targets_dir):
+                rmtree(targets_dir)
 
 
 if __name__ == "__main__":
