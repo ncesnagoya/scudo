@@ -76,32 +76,6 @@ def main():
                 rmtree(path)
                 print(f"Deleted directory: {path}")
 
-        # # Director削除
-        # base_dir = 'director'
-        # dirs_to_delete = ['111', '112', '113', 'democar']
-
-        # for name in dirs_to_delete:
-        #     path = os.path.join(base_dir, name)
-        #     if os.path.isfile(path):
-        #         os.remove(path)
-        #         print(f"Deleted file: {path}")
-        #     elif os.path.isdir(path):
-        #         rmtree(path)
-        #         print(f"Deleted directory: {path}")
-
-        # # Image削除
-        # base_dir = 'imagerepo'
-        # dirs_to_delete = ['metadata', 'metadata.staged', 'targets']
-
-        # for name in dirs_to_delete:
-        #     path = os.path.join(base_dir, name)
-        #     if os.path.isfile(path):
-        #         os.remove(path)
-        #         print(f"Deleted file: {path}")
-        #     elif os.path.isdir(path):
-        #         rmtree(path)
-        #         print(f"Deleted directory: {path}")
-
     if args.update:
         # update毎にtargetファイルを削除
         delete_target()
@@ -141,17 +115,15 @@ def delete_target():
                 rmtree(path)
 
     # secondary側のtrgetsを削除
-    patterns = [
-        "secondary/temp_*/*.bin",
-        "secondary/temp_*/*.img",
-        "secondary/temp_*/*.txt",
-        ]
-    for pattern in patterns:
-        for targets_dir in glob.glob(pattern):
-            if os.path.isfile(targets_dir) or os.path.islink(targets_dir):
-                os.remove(targets_dir)
-            elif os.path.isdir(targets_dir):
-                rmtree(targets_dir)
+    dirs = ["secondary/temp_*/*", "secondary/temp_*/unverified_targets/*"]
+    exts = ("bin", "img", "txt")
+    for d in dirs:
+        for ext in exts:
+            for targets_dir in glob.glob(f"{d}.{ext}"):
+                if os.path.isfile(targets_dir) or os.path.islink(targets_dir):
+                    os.remove(targets_dir)
+                elif os.path.isdir(targets_dir):
+                    rmtree(targets_dir)
 
 
 if __name__ == "__main__":
