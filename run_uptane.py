@@ -58,7 +58,7 @@ def open_ssh_terminal(host, session_name, terminal_title, x, y, w, h, startup_cm
         remote_cmd = f"tmux new-session -A -s {shlex.quote(session_name)} -f /dev/null \\; set -g set-titles off; {startup_cmd or ''}; exec bash"
         ssh_cmd = f"ssh -t {shlex.quote(host)} {shlex.quote(remote_cmd)}"
 
-    print(ssh_cmd)
+    # print(ssh_cmd)
     subprocess.Popen(["gnome-terminal", "--title", terminal_title,
                       "--", "bash", "-c", ssh_cmd])
 
@@ -185,7 +185,7 @@ def main():
             allow_none=True)
         server.undo_sign_without_compromised_keys_attack(
             vin, args.undo_without_key_attack)
-        print("Arbitrary software attack(鍵流出なし)改ざんからの回復")
+        print(">>>  Arbitrary software attack(鍵流出なし)改ざんからの回復完了")
         sys.exit(0)
 
     # rollback attackからの回復
@@ -194,7 +194,7 @@ def main():
             f"http://{demo.DIRECTOR_SERVER_HOST}:{demo.DIRECTOR_SERVER_PORT}/RPC2",
             allow_none=True)
         server.restore_metadata(vin)
-        print("replayからの回復")
+        print(">>>  replayからの回復完了")
         sys.exit(0)
 
     # mix and match attackからの回復
@@ -203,92 +203,65 @@ def main():
             f"http://{demo.DIRECTOR_SERVER_HOST}:{demo.DIRECTOR_SERVER_PORT}/RPC2",
             allow_none=True)
         server.undo_mix_and_match_attack(args.undo_mix_and_match_attack)
-        print("mix and match攻撃からの回復")
+        print(">>>  mix and match攻撃からの回復完了")
         sys.exit(0)
 
     """
-    以下一括実行
+    初期化
     """
-    # 実行ターミナルのタイトルをdevelopに設定
-    sys.stdout.write("\033]0;develop\007")
-    sys.stdout.flush()
-
-    # 初期化：デモで作成したファイルを削除
-    clean_cmd = [["./run_uptane.sh", "--clean"]]
-    for cmd in clean_cmd:
-        print("running:", cmd)
-        subprocess.run(cmd, check=True)
-        time.sleep(8)
-
-    # 1. 初期化（開いているセッション終了と不要なターミナル削除）
-    for terminal_title, host, session_name, x, y, w, h, cmds in ALL_WINDOWS:
-        close_tmux_session(host, session_name)
-        kill_terminals_by_titles(terminal_title)
-
     # 引数--clean指定時: 初期化（sessionの終了とターミナルの削除のみ実行）
     if args.clean:
-        print("セッション終了、ターミナル削除")
+        # 1. 初期化（開いているセッション終了と不要なターミナル削除）
+        for terminal_title, host, session_name, x, y, w, h, cmds in ALL_WINDOWS:
+            close_tmux_session(host, session_name)
+            kill_terminals_by_titles(terminal_title)
         sys.exit(0)
 
-    # 2. ターミナルを開き SSH 接続 + tmux セッション作成
-    for terminal_title, host, session_name, x, y, w, h, cmds in ALL_WINDOWS:
-        open_ssh_terminal(host, session_name, terminal_title, x, y, w, h, startup_cmd=cmds)
-
-    # 3. 各セッションが確実に作られていることを保証（wait + ensure）
-    time.sleep(2)
-    for title, host, session, *_ in ALL_WINDOWS:
-        ensure_tmux_session(host, session)
-
-    # 4.ターミナル準備SSH接続
-    for terminal_title, host, session_name, x, y, w, h, cmds in ALL_WINDOWS:
-        send_command_to_tmux(host, session_name, cmds)
-        print(f"[{terminal_title}] を立ち上げ {cmds} を実行しました")
-        # 少し待つ（SSH 接続が確立するまで）
-        time.sleep(5)
-
-    # マッピング: terminal title -> (host, session)
-    mapping = {title: (host, session) for (title, host, session, *_) in ALL_WINDOWS}
-
-    # 5.Primary,secondaryの初期化と更新
-    init_cmds = {
-        PRIMARY: "python3 primary/run_primary.py -i",
-        SECONDARY_A: "python3 secondary/run_secondary.py -i",
-        SECONDARY_B: "python3 secondary/run_secondary.py -i2"
-    }
-    for term, cmd in init_cmds.items():
-        host, sess = mapping[term]
-        send_command_to_tmux(host, sess, cmd)
-        print(f"[{term}] sent: {cmd}")
-        time.sleep(8)
-
-    update_cmd = [
-        ["./run_uptane.sh", "--update_p"],
-        ["./run_uptane.sh", "--update_sA"],
-        ["./run_uptane.sh", "--update_sB"],
-    ]
-    for cmd in update_cmd:
-        print("running:", cmd)
-        subprocess.run(cmd, check=True)
-        time.sleep(10)
-
-    # 引数--open指定時: 初期化と新規ターミナルの立ち上げを実行
+    # 引数--open指定時: 新規ターミナルの立ち上げを実行
     if args.open:
+        # 2. ターミナルを開き SSH 接続 + tmux セッション作成
+        for terminal_title, host, session_name, x, y, w, h, cmds in ALL_WINDOWS:
+            open_ssh_terminal(host, session_name, terminal_title, x, y, w, h, startup_cmd=cmds)
+
+        # 3. 各セッションが確実に作られていることを保証（wait + ensure）
+        time.sleep(2)
+        for terminal_title, host, session, *_ in ALL_WINDOWS:
+            ensure_tmux_session(host, session)
+
+        # 4.ターミナル準備SSH接続
+        for terminal_title, host, session_name, x, y, w, h, cmds in ALL_WINDOWS:
+            send_command_to_tmux(host, session_name, cmds)
+            print(f"[{terminal_title}] を立ち上げ {cmds} を実行しました")
+            # 少し待つ（SSH 接続が確立するまで）
+            time.sleep(4)
+
+        # マッピング: terminal title -> (host, session)
+        mapping = {title: (host, session) for (title, host, session, *_) in ALL_WINDOWS}
+
+        # 5.Primary,secondaryの初期化と更新
+        init_cmds = {
+            PRIMARY: "python3 primary/run_primary.py -i",
+            SECONDARY_A: "python3 secondary/run_secondary.py -i",
+            SECONDARY_B: "python3 secondary/run_secondary.py -i2"
+        }
+        for term, cmd in init_cmds.items():
+            host, sess = mapping[term]
+            send_command_to_tmux(host, sess, cmd)
+            # print(f"[{term}] sent: {cmd}")
+            time.sleep(8)
+
+        update_cmd = [
+            ["./run_uptane.sh", "--update_p"],
+            ["./run_uptane.sh", "--update_sA"],
+            ["./run_uptane.sh", "--update_sB"],
+        ]
+        for cmd in update_cmd:
+            # print("running:", cmd)
+            subprocess.run(cmd, check=True)
+            time.sleep(10)
+
         subprocess.run(["tmux", "attach", "-t", "demo"])
-        print("初期化とターミナルの立ち上げを実行")
         sys.exit(0)
-
-    # 6.各リポジトリでtargetに対して新規メタデータを準備
-    delivering_cmd = [["./run_uptane.sh", "--delivering_A"]]
-    for cmd in delivering_cmd:
-        print("running:", cmd)
-        subprocess.run(cmd, check=True)
-        time.sleep(8)
-
-    # 7.更新
-    for cmd in update_cmd:
-        print("running:", cmd)
-        subprocess.run(cmd, check=True)
-        time.sleep(10)
 
 
 if __name__ == "__main__":

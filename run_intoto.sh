@@ -107,6 +107,7 @@ if [ $# -eq 0 ]; then
     for p in "${processes[@]}"; do
         fn="${functionary[$p]}"
         $fn
+        sleep 3
     done
     exit 0
 fi
@@ -118,6 +119,7 @@ if [ $# -eq 1 ] && [ "$1" = "--stepall" ]; then
   do_build
   do_package
   exit 0
+fi
   
 if [ $# -eq 1 ] && [ "$1" = "--stepall" ]; then
   echo "初期化を実行"

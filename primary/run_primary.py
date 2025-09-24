@@ -111,8 +111,10 @@ def delete_target():
             path = os.path.join(targets_dir, entry)
             if os.path.isfile(path) or os.path.islink(path):
                 os.remove(path)
+                print("[delete]", path)
             elif os.path.isdir(path):
                 rmtree(path)
+                print("[delete]", path)
 
     # secondary側のtrgetsを削除
     dirs = ["secondary/temp_*/*", "secondary/temp_*/unverified_targets/*"]
@@ -122,8 +124,10 @@ def delete_target():
             for targets_dir in glob.glob(f"{d}.{ext}"):
                 if os.path.isfile(targets_dir) or os.path.islink(targets_dir):
                     os.remove(targets_dir)
+                    print("[delete]", targets_dir)
                 elif os.path.isdir(targets_dir):
                     rmtree(targets_dir)
+                    print("[delete]", targets_dir)
 
 
 if __name__ == "__main__":
