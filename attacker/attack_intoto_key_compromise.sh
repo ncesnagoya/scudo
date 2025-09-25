@@ -10,6 +10,7 @@ PASSWORD="vagrant"
 
 # 鍵の種類で処理を分ける
 if [ "$1" = "--key-layout" ]; then
+    cd attacker
     # develop VMから正規のroot.layoutと鍵を取得
     echo ">>    develop VMからroot.layoutと鍵を取得"
     sshpass -p "$PASSWORD" sftp vagrant@develop <<EOF
@@ -28,8 +29,10 @@ put ecu01/root.layout /home/vagrant/scudo/suppliers_repo/layout_file/root.layout
 put ecu01/suppliers_repo/bin/devil_update.out /home/vagrant/scudo/suppliers_repo/bin/devil_update.out
 bye
 EOF
+    cd ..
 
 elif [ "$1" = "--key-link" ]; then
+    cd attacker
     # develop VMから正規のcode link metadataと鍵を取得
     echo ">>    develop VMからStep codeのlink metadataと鍵を取得"
     sshpass -p "$PASSWORD" sftp vagrant@develop <<EOF
@@ -57,6 +60,7 @@ put ecu01/code.210dcc50.link /home/vagrant/scudo/suppliers_repo/link_metadata/co
 put ecu01/suppliers_repo/src/update.c /home/vagrant/scudo/suppliers_repo/src/update.c
 bye
 EOF
+    cd ..
 
 else
     echo ">>    存在しない引数です：$1"

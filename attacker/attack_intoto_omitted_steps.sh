@@ -8,6 +8,7 @@ ATTACKER=/home/vagrant/scudo/attacker
 LAYOUT_KEY=/home/vagrant/scudo/in_toto/demo/owner_ecu01
 PASSWORD="vagrant"
 
+cd attacker
 # develop VM で正規Layout fileの中身を確認
 echo ">>    developでLayout fileの内容を確認します。"
 read -p ">>    Enterキーを押すと次の処理に進みます。"
@@ -46,3 +47,4 @@ sshpass -p "$PASSWORD" sftp vagrant@develop <<EOF
 put ecu01/root.layout /home/vagrant/scudo/suppliers_repo/layout_file/root.layout
 bye
 EOF
+cd ..
