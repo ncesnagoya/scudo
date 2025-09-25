@@ -160,7 +160,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("-c", "--clean", action="store_true",
                         help="Clean and initialize the environment.")
-    parser.add_argument("-o", "--open", action="store_true",
+    parser.add_argument("-o", "--open_t", action="store_true",
                         help="Clean and initialize the environment.")
     parser.add_argument("-unk", "--undo_without_key_attack",
                         help="undo Arbitrary software attack(without key)",
@@ -218,7 +218,7 @@ def main():
         sys.exit(0)
 
     # 引数--open指定時: 新規ターミナルの立ち上げを実行
-    if args.open:
+    if args.open_t:
         # 2. ターミナルを開き SSH 接続 + tmux セッション作成
         for terminal_title, host, session_name, x, y, w, h, cmds in ALL_WINDOWS:
             open_ssh_terminal(host, session_name, terminal_title, x, y, w, h, startup_cmd=cmds)
