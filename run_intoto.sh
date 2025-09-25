@@ -16,7 +16,6 @@ processes=(--code --build --package --createfp --inspect --addartifact)
 
 # processesと関数をマッピング
 declare -A functionary=(
-    # [--stepall]=do_stepall
     [--code]=do_code
     [--build]=do_build
     [--package]=do_package
@@ -29,7 +28,7 @@ declare -A functionary=(
 # do_stepall() { echo "すべてのStepを実行します"; }
 do_code() 
 { 
-    python3 check_metadata.py --layout > log/manipulate_layout.log 2>&1
+    # python3 check_metadata.py --layout > log/manipulate_layout.log 2>&1
     echo "Step codeを実行します"
     python3 in_toto/demo/functionary.py --step-name code --layout suppliers_repo/layout_file/root.layout \
     --verification-keys suppliers_repo/layout_file/ecu01.pub --signing-key in_toto/demo/functionary_code/code \
@@ -39,8 +38,8 @@ do_code()
 }
 do_build()
 { 
-    python3 check_metadata.py --layout > log/manipulate_layout.log 2>&1
-    python3 check_metadata.py --code > log/manipulate_link.log 2>&1
+    # python3 check_metadata.py --layout > log/manipulate_layout.log 2>&1
+    # python3 check_metadata.py --code > log/manipulate_link.log 2>&1
     echo "Step buildを実行します"
     python3 in_toto/demo/functionary.py --step-name build --layout suppliers_repo/layout_file/root.layout \
     --verification-keys suppliers_repo/layout_file/ecu01.pub --signing-key in_toto/demo/functionary_build/build \
@@ -50,8 +49,8 @@ do_build()
 }
 do_package()
 {
-    python3 check_metadata.py --layout > log/manipulate_layout.log 2>&1
-    python3 check_metadata.py --build > log/manipulate_link.log 2>&1
+    # python3 check_metadata.py --layout > log/manipulate_layout.log 2>&1
+    # python3 check_metadata.py --build > log/manipulate_link.log 2>&1
     echo "Step packageを実行します"
     python3 in_toto/demo/functionary.py --step-name package --layout suppliers_repo/layout_file/root.layout \
     --verification-keys suppliers_repo/layout_file/ecu01.pub --signing-key in_toto/demo/functionary_package/package \
@@ -69,8 +68,8 @@ do_createfp()
 }
 do_inspect()
 {
-    python3 check_metadata.py --layout > log/manipulate_layout.log 2>&1
-    python3 check_metadata.py --fppackage > log/manipulate_link.log 2>&1
+    # python3 check_metadata.py --layout > log/manipulate_layout.log 2>&1
+    # python3 check_metadata.py --fppackage > log/manipulate_link.log 2>&1
     echo "Inspectionを実行します"
     cd oem_repo/final_product/ecu01
     python3 ../../../in_toto/demo/functionary.py \
@@ -101,13 +100,12 @@ EOF
     #     imagerepo/targets/update.out
 }
 
-# 引数なしの場合　一括実行
+# 引数なしの場合 一括実行
 if [ $# -eq 0 ]; then
-    echo "[info] 引数なし"
+    # echo "[info] 引数なし"
     for p in "${processes[@]}"; do
         fn="${functionary[$p]}"
         $fn
-        sleep 3
     done
     exit 0
 fi
@@ -119,15 +117,9 @@ if [ $# -eq 1 ] && [ "$1" = "--stepall" ]; then
   do_build
   do_package
   exit 0
-fi
   
-if [ $# -eq 1 ] && [ "$1" = "--stepall" ]; then
-  echo "初期化を実行"
-  python3 run_intoto.py -c
-  exit 0
-
 elif [ $# -eq 1 ]; then
-    echo "引数が1つ"
+    # echo "引数が1つ"
     fn="${functionary[$1]}"
     if [ -n "$fn" ]; then
         $fn
@@ -140,10 +132,11 @@ fi
 
 # 引数が2つの場合
 if [ $# -eq 2 ] && [ "$1" != "--stepall" ] && [ "$2" = "--all" ]; then
-    echo "引数が2つ"
+    # echo "引数が2つ"
     found=false
     for p in "${processes[@]}"; do
         if [ "$p" = "$1" ]; then
+            echo $1
             found=true
         fi
         if $found; then
