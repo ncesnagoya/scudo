@@ -36,6 +36,24 @@ clean_vehicle() {
     "
 }
 
+clear_vehicle_targets() {
+    ssh ${USER}@${IMAGEREPO} "
+        echo 'SSH connection OK';
+        hostname;
+        export PYTHONPATH=/home/vagrant/scudo:/home/vagrant/scudo/uptane/demo:/home/vagrant/scudo/uptane:/home/vagrant/scudo/uptane/src:/home/vagrant/scudo/uptane/src/tuf;
+        cd ~/scudo;
+        python3 imagerepo/run_image_repo.py -d infotainment_firmware.txt
+    "
+    ssh ${USER}@${DIRECTOR} "
+        echo 'SSH connection OK';
+        hostname;
+        export PYTHONPATH=/home/vagrant/scudo:/home/vagrant/scudo/uptane/demo:/home/vagrant/scudo/uptane:/home/vagrant/scudo/uptane/src:/home/vagrant/scudo/uptane/src/tuf;
+        cd ~/scudo; 
+        python3 director/run_director_repo.py -ct
+        python3 director/run_director_repo.py -d infotainment_firmware.txt
+    "
+}
+
 
 if [ $# -eq 0 ]; then
     # 実行ターミナルのタイトルをdevelopに設定
@@ -63,6 +81,12 @@ case "$1" in
         clean_imagerepo
         clean_director
         clean_vehicle
+        ;;
+
+    --clear_vehicle_targets )
+        echo ">>>  Directorのtargets情報を削除"
+        clear_vehicle_targets
+        # bash run_uptane.sh --update
         ;;
 
     --recovery_from_without_asa )
