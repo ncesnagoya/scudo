@@ -165,7 +165,6 @@ def main():
         clean_metadata()
         delete_target()
 
-
     if args.update:
         # update毎にtargetファイルを削除
         delete_target()

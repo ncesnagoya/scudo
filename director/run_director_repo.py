@@ -65,6 +65,7 @@ def main():
             f"http://{demo.DIRECTOR_SERVER_HOST}:{demo.DIRECTOR_SERVER_PORT}/RPC2",
             allow_none=True)
         server.clear_vehicle_targets(vin)
+        server.write_director_repo(vin)
         print("Director repositoryのtargetsを削除しました")
 
     if args.clean:

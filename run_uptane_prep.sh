@@ -36,21 +36,37 @@ clean_vehicle() {
     "
 }
 
+delete_vehicle_targets() {
+    ssh ${USER}@${VEHICLE} "
+        echo 'SSH connection OK';
+        hostname;
+        export PYTHONPATH=/home/vagrant/scudo:/home/vagrant/scudo/uptane/demo:/home/vagrant/scudo/uptane:/home/vagrant/scudo/uptane/src:/home/vagrant/scudo/uptane/src/tuf;
+        cd ~/scudo; 
+        python3 primary/run_primary.py -cm
+    "
+}
+
 clear_vehicle_targets() {
+    ssh ${USER}@${DIRECTOR} "
+        echo 'SSH connection OK';
+        hostname;
+        export PYTHONPATH=/home/vagrant/scudo:/home/vagrant/scudo/uptane/demo:/home/vagrant/scudo/uptane:/home/vagrant/scudo/uptane/src:/home/vagrant/scudo/uptane/src/tuf;
+        cd ~/scudo; 
+        rm -f /home/vagrant/scudo/director/democar/targets/*
+        python3 director/run_director_repo.py -ct
+        python3 director/run_director_repo.py -d infotainment_firmware.txt
+        python3 director/run_director_repo.py -d2 infotainment_firmware.txt
+    "
+}
+
+init_metadata_imagerepo() {
     ssh ${USER}@${IMAGEREPO} "
         echo 'SSH connection OK';
         hostname;
         export PYTHONPATH=/home/vagrant/scudo:/home/vagrant/scudo/uptane/demo:/home/vagrant/scudo/uptane:/home/vagrant/scudo/uptane/src:/home/vagrant/scudo/uptane/src/tuf;
         cd ~/scudo;
         python3 imagerepo/run_image_repo.py -d infotainment_firmware.txt
-    "
-    ssh ${USER}@${DIRECTOR} "
-        echo 'SSH connection OK';
-        hostname;
-        export PYTHONPATH=/home/vagrant/scudo:/home/vagrant/scudo/uptane/demo:/home/vagrant/scudo/uptane:/home/vagrant/scudo/uptane/src:/home/vagrant/scudo/uptane/src/tuf;
-        cd ~/scudo; 
-        python3 director/run_director_repo.py -ct
-        python3 director/run_director_repo.py -d infotainment_firmware.txt
+        python3 imagerepo/run_image_repo.py -d infotainment_firmware.txt
     "
 }
 
@@ -95,7 +111,10 @@ case "$1" in
 
     --clear_vehicle_targets )
         echo ">>>  Directorのtargets情報を削除"
+        delete_vehicle_targets
         clear_vehicle_targets
+        init_metadata_imagerepo
+        python3 director/run_director_repo.py -ct
         # bash run_uptane.sh --update
         ;;
 
