@@ -33,7 +33,7 @@ ALL_WINDOWS = [
      "cd ~/scudo && python3 imagerepo/run_image_repo.py -i"),
     (DIRECTOR, f"{VAGRANT}@{DIRECTOR}repo", DIRECTOR, 800, 0, 400, 500,
      "cd ~/scudo && python3 director/run_director_repo.py -i"),
-    ("timeserver", None, "timeserver", 0, 0, 400, 300,
+    ("timeserver", None, "timeserver", 0, 700, 400, 300,
      "cd ~/scudo && python3 primary/run_primary.py -ts"),
     (PRIMARY, f"{VAGRANT}@{VEHICLE}", PRIMARY, 400, 650, 800, 550,
      "cd ~/scudo"),

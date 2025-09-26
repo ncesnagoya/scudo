@@ -76,11 +76,21 @@ if [ $# -eq 0 ]; then
 fi
 
 case "$1" in
+    --delete )
+        echo ">>>  初期化前ファイル削除"
+        clean_imagerepo
+        clean_director
+        clean_vehicle
+        ;;
+
     --clean )
         echo ">>>  初期化前ファイル削除"
         clean_imagerepo
         clean_director
         clean_vehicle
+
+        python3 run_uptane.py -c
+        echo ">>>  初期化 (セッション終了/ターミナル削除)"
         ;;
 
     --clear_vehicle_targets )
@@ -106,7 +116,7 @@ case "$1" in
 
     * )
         echo "Invalid option: $1"
-        echo "Usage: {--clean --recovery_from_without_asa --recovery_from_rollback_attack --recovery_from_mix_and_match_attack}"
+        echo "Usage: {--delete --clean --clear_vehicle_targets --recovery_from_without_asa --recovery_from_rollback_attack --recovery_from_mix_and_match_attack}"
         exit 1
         ;;
 esac
