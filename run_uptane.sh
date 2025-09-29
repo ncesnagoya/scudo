@@ -45,7 +45,6 @@ exec_delivering_imagerepo() {
         hostname;
         export PYTHONPATH=/home/vagrant/scudo:/home/vagrant/scudo/uptane/demo:/home/vagrant/scudo/uptane:/home/vagrant/scudo/uptane/src:/home/vagrant/scudo/uptane/src/tuf;
         cd ~/scudo;
-        echo 'python3 imagerepo/run_image_repo.py -d ${TARGET}';
         python3 imagerepo/run_image_repo.py -d ${TARGET}
     "
 }
@@ -56,7 +55,6 @@ exec_delivering_director() {
         hostname;
         export PYTHONPATH=/home/vagrant/scudo:/home/vagrant/scudo/uptane/demo:/home/vagrant/scudo/uptane:/home/vagrant/scudo/uptane/src:/home/vagrant/scudo/uptane/src/tuf;
         cd ~/scudo;
-        echo 'python3 director/run_director_repo.py -d ${TARGET}';
         python3 director/run_director_repo.py -d ${TARGET}
     "
 }
@@ -67,7 +65,6 @@ exec_delivering_for_2secondaries() {
         hostname;
         export PYTHONPATH=/home/vagrant/scudo:/home/vagrant/scudo/uptane/demo:/home/vagrant/scudo/uptane:/home/vagrant/scudo/uptane/src:/home/vagrant/scudo/uptane/src/tuf;
         cd ~/scudo;
-        echo 'python3 imagerepo/run_image_repo.py -d ${TARGET}';
         python3 imagerepo/run_image_repo.py -d ${TARGET};
         python3 imagerepo/run_image_repo.py -d ${TARGET2}
     "
@@ -76,7 +73,6 @@ exec_delivering_for_2secondaries() {
         hostname;
         export PYTHONPATH=/home/vagrant/scudo:/home/vagrant/scudo/uptane/demo:/home/vagrant/scudo/uptane:/home/vagrant/scudo/uptane/src:/home/vagrant/scudo/uptane/src/tuf;
         cd ~/scudo;
-        echo 'python3 director/run_director_repo.py -d ${TARGET}';
         python3 director/run_director_repo.py -d ${TARGET};
         python3 director/run_director_repo.py -d2 ${TARGET2}
     "

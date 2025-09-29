@@ -28,7 +28,7 @@ declare -A functionary=(
 
 do_code() 
 { 
-    echo "Step codeを実行します"
+    echo ">>>  Step codeを実行します"
     python3 in_toto/demo/functionary.py --step-name code --layout suppliers_repo/layout_file/root.layout \
     --verification-keys suppliers_repo/layout_file/ecu01.pub --signing-key in_toto/demo/functionary_code/code \
     --link-dir suppliers_repo/link_metadata --metadata-directory suppliers_repo/link_metadata \
@@ -37,7 +37,7 @@ do_code()
 }
 do_build()
 { 
-    echo "Step buildを実行します"
+    echo ">>>  Step buildを実行します"
     python3 in_toto/demo/functionary.py --step-name build --layout suppliers_repo/layout_file/root.layout \
     --verification-keys suppliers_repo/layout_file/ecu01.pub --signing-key in_toto/demo/functionary_build/build \
     --link-dir suppliers_repo/link_metadata --metadata-directory suppliers_repo/link_metadata \
@@ -46,7 +46,7 @@ do_build()
 }
 do_package()
 {
-    echo "Step packageを実行します"
+    echo ">>>  Step packageを実行します"
     python3 in_toto/demo/functionary.py --step-name package --layout suppliers_repo/layout_file/root.layout \
     --verification-keys suppliers_repo/layout_file/ecu01.pub --signing-key in_toto/demo/functionary_package/package \
     --link-dir suppliers_repo/link_metadata --metadata-directory suppliers_repo/link_metadata \
@@ -55,13 +55,13 @@ do_package()
 }
 do_createfp()
 {
-    echo "final productsを作成します"
+    echo ">>>  final productsを作成します"
     bash ./suppliers_repo/create_finalproduct.sh
     cp -r suppliers_repo/final_product oem_repo/final_product/ecu01
 }
 do_inspect()
 {
-    echo "Inspectionを実行します"
+    echo ">>>  Inspectionを実行します"
     cd oem_repo/final_product/ecu01
     python3 ../../../in_toto/demo/functionary.py \
     --step-name untar --layout root.layout \
@@ -70,7 +70,7 @@ do_inspect()
 }
 do_addartifact()
 {
-    echo "artifactsをuptaneリポジトリに追加します"
+    echo ">>>  artifactsをuptaneリポジトリに追加します"
     # .out を .bin にコピー
     TARGET_PATH="$(dirname "$TARGETFILE")/$TARGET_NAME"
     cp "$TARGETFILE" "$TARGET_PATH"

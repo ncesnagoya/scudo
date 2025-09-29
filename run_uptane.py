@@ -260,7 +260,7 @@ def main():
             subprocess.run(cmd, check=True)
             time.sleep(10)
 
-        subprocess.run(["tmux", "attach", "-t", "demo"])
+        # subprocess.run(["tmux", "attach", "-t", "demo"])
         sys.exit(0)
 
 
