@@ -25,10 +25,9 @@ declare -A functionary=(
 )
 
 # 関数定義
-# do_stepall() { echo "すべてのStepを実行します"; }
+
 do_code() 
 { 
-    # python3 check_metadata.py --layout > log/manipulate_layout.log 2>&1
     echo "Step codeを実行します"
     python3 in_toto/demo/functionary.py --step-name code --layout suppliers_repo/layout_file/root.layout \
     --verification-keys suppliers_repo/layout_file/ecu01.pub --signing-key in_toto/demo/functionary_code/code \
@@ -38,8 +37,6 @@ do_code()
 }
 do_build()
 { 
-    # python3 check_metadata.py --layout > log/manipulate_layout.log 2>&1
-    # python3 check_metadata.py --code > log/manipulate_link.log 2>&1
     echo "Step buildを実行します"
     python3 in_toto/demo/functionary.py --step-name build --layout suppliers_repo/layout_file/root.layout \
     --verification-keys suppliers_repo/layout_file/ecu01.pub --signing-key in_toto/demo/functionary_build/build \
@@ -49,8 +46,6 @@ do_build()
 }
 do_package()
 {
-    # python3 check_metadata.py --layout > log/manipulate_layout.log 2>&1
-    # python3 check_metadata.py --build > log/manipulate_link.log 2>&1
     echo "Step packageを実行します"
     python3 in_toto/demo/functionary.py --step-name package --layout suppliers_repo/layout_file/root.layout \
     --verification-keys suppliers_repo/layout_file/ecu01.pub --signing-key in_toto/demo/functionary_package/package \
@@ -62,14 +57,10 @@ do_createfp()
 {
     echo "final productsを作成します"
     bash ./suppliers_repo/create_finalproduct.sh
-    # pwd
-    # mkdir oem_repo/final_product/ecu01
     cp -r suppliers_repo/final_product oem_repo/final_product/ecu01
 }
 do_inspect()
 {
-    # python3 check_metadata.py --layout > log/manipulate_layout.log 2>&1
-    # python3 check_metadata.py --fppackage > log/manipulate_link.log 2>&1
     echo "Inspectionを実行します"
     cd oem_repo/final_product/ecu01
     python3 ../../../in_toto/demo/functionary.py \
@@ -96,8 +87,6 @@ EOF
 put $TARGET_PATH /home/vagrant/scudo/director/update.bin
 bye
 EOF
-    # scp vagrant@imagerepo oem_repo/final_product/ecu01/bin/update.out \
-    #     imagerepo/targets/update.out
 }
 
 # 引数なしの場合 一括実行

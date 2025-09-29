@@ -11,7 +11,7 @@ __pycache__/
 test/report.html
 
 log/*.log
-suppliers_repo/layout_file/*.layout
+suppliers_repo/layout_file/root.layout
 oem_repo/final_product/ecu01
 # develop_repository/
 *.link

@@ -29,19 +29,19 @@ VEHICLE = "vehicle"
 # 必要なターミナルをセット
 # (タイトル, SSHホスト, tmuxセッション名, x, y, width, height, 初期コマンド)
 ALL_WINDOWS = [
-    (IMAGEREPO, f"{VAGRANT}@{IMAGEREPO}", IMAGEREPO, 450, 0, 400, 500,
-     "cd ~/scudo && python3 imagerepo/run_image_repo.py -i"),
-    (DIRECTOR, f"{VAGRANT}@{DIRECTOR}repo", DIRECTOR, 800, 0, 400, 500,
-     "cd ~/scudo && python3 director/run_director_repo.py -i"),
     ("timeserver", None, "timeserver", 0, 700, 400, 300,
      "cd ~/scudo && python3 primary/run_primary.py -ts"),
-    (PRIMARY, f"{VAGRANT}@{VEHICLE}", PRIMARY, 400, 650, 800, 550,
-     "cd ~/scudo"),
-    (SECONDARY_A, f"{VAGRANT}@{VEHICLE}", SECONDARY_A, 1200, 0, 800, 530,
+    (IMAGEREPO, f"{VAGRANT}@{IMAGEREPO}", IMAGEREPO, 650, 600, 550, 530,
+     "cd ~/scudo && python3 imagerepo/run_image_repo.py -i"),
+    (DIRECTOR, f"{VAGRANT}@{DIRECTOR}repo", DIRECTOR, 650, 0, 550, 530,
+     "cd ~/scudo && python3 director/run_director_repo.py -i"),
+    (PRIMARY, f"{VAGRANT}@{VEHICLE}", PRIMARY, 1200, 0, 800, 530,
      "cd ~/scudo"),
     (SECONDARY_B, f"{VAGRANT}@{VEHICLE}", SECONDARY_B, 1200, 600, 800, 530,
      "cd ~/scudo"),
-    (ATTACKER, f"{VAGRANT}@{ATTACKER}", ATTACKER, 0, 500, 400, 550,
+    (SECONDARY_A, f"{VAGRANT}@{VEHICLE}", SECONDARY_A, 1200, 600, 800, 530,
+     "cd ~/scudo"),
+    (ATTACKER, f"{VAGRANT}@{ATTACKER}", ATTACKER, 0, 680, 650, 450,
      "cd ~/scudo")
 ]
 
