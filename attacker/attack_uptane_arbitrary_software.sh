@@ -16,6 +16,11 @@ case "$1" in
         cd ..
         ;;
     
+    --key_compromise_imagerepo )
+        python3 run_attacker.py --imagerepo_key_attack
+        cd ..
+        ;;
+
     --key_compromise )
         python3 run_attacker.py --director_key_attack
         python3 run_attacker.py --imagerepo_key_attack

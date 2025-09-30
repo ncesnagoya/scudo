@@ -147,13 +147,21 @@ case "$1" in
         ;; 
 
     --delivering_C )
+        TARGET="update.txt"    
+        echo ">>>  Image repositoryでメタデータ作成"
+        exec_delivering_imagerepo
+        echo ">>>  Director repositoryでメタデータ作成"
+        exec_delivering_director
+        ;; 
+
+    --delivering_D )
         echo ">>>  Image repositoryとDirector repositoryで2つのSecondaryメタデータを作成"
         exec_delivering_for_2secondaries
         ;; 
 
     * )
         echo "Invalid option: $1"
-        echo "Usage: $0 {--update_p --update_sA --update_sB --delivering_A --delivering_B --delivering_C --clean}"
+        echo "Usage: $0 {--update_p --update_sA --update_sB --delivering_A --delivering_B --delivering_C --delivering_D}"
         exit 1
         ;;
 esac

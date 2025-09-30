@@ -1,8 +1,17 @@
 #!/bin/bash
 # 実行権限：chmod +x run_scudo_prep.sh
 
-set -e
+# set -e
 chmod +x *.sh
+
+# attacker VM の攻撃用スクリプトの実行権限を変更
+ssh vagrant@attacker "
+    echo 'SSH connection OK';
+    hostname;
+    export PYTHONPATH=/home/vagrant/scudo:/home/vagrant/scudo/uptane/demo:/home/vagrant/scudo/uptane:/home/vagrant/scudo/uptane/src:/home/vagrant/scudo/uptane/src/tuf;
+    cd ~/scudo/attacker; 
+    chmod +x *.sh
+"
 
 # すべてのターミナル立ち上げとUptaneサーバー起動
 ./run_uptane_prep.sh
