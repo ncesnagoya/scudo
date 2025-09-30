@@ -4,7 +4,6 @@
 このデモでは、Scudoを使用して自動車OTA Updateにおけるソフトウェアサプライチェーンを保護します。
 
 ### 環境情報
-
 Virtual Box v7.0.22  
 Vagrant v2.4.1  
 Ubuntu v22.04  
@@ -12,6 +11,19 @@ Python 3.10
 
 ### 環境構築
 こちらを参照しVagrantfileを実行します。(https://www.nces.i.nagoya-u.ac.jp/gitlab/autosec/uptane/dockerfiles/-/tree/main/scudo-demo?ref_type=heads)
+
+**git格納先**
+- Scudo
+ 25.09.30現在、すべてのVMで利用するブランチは同じ。(https://www.nces.i.nagoya-u.ac.jp/gitlab/autosec/scudo/-/tree/scudo_develop_41f2914?ref_type=heads) branch: scudo_develop_41f2914
+
+- in-toto
+上記ScudoのSubmoduleとして結合 (https://www.nces.i.nagoya-u.ac.jp/gitlab/autosec/in-toto/in-toto/-/tree/scudo_intoto?ref_type=heads) branch: scudo_intoto
+
+- demo
+上記in-totoのSubmoduleとして結合 (https://www.nces.i.nagoya-u.ac.jp/gitlab/autosec/in-toto/demo) branch: develop_intoto_demo
+
+- Uptane
+上記ScudoのSubmoduleとして結合 (https://github.com/ncesnagoya/obsolete-reference-implementation/tree/scudo_new_uptane) branch: scudo_new_uptane
 
 ### ライブラリのインストール
 ```bash
