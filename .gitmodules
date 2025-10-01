@@ -4,5 +4,5 @@
 	branch = scudo_intoto
 [submodule "uptane"]
 	path = uptane
-	url = git@github.com:ncesnagoya/obsolete-reference-implementation.git
+	url = https://github.com/ncesnagoya/obsolete-reference-implementation.git
 	branch = scudo_new_uptane
