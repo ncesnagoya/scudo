@@ -25,9 +25,10 @@ Python 3.10
 - Uptane
 上記ScudoのSubmoduleとして結合 (https://github.com/ncesnagoya/obsolete-reference-implementation/tree/scudo_new_uptane) branch: scudo_new_uptane
 
-### ライブラリのインストール
+### VMのセットアップ
+以下のスクリプトを実行すると、①VM間の鍵交換、②developVMで.ssh/config作成、③各VMの/etc/hostsの作成を実行します。
 ```bash
-$ pip install -r dev-requirements.txt
+bash setup_vms.sh
 ```
 
 ### 前処理
