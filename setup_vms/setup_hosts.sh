@@ -40,7 +40,7 @@ for host in "${TARGETS[@]}"; do
         for line in "${ENTRIES[@]}"; do
             [ -z "${line}" ] && continue
             # 重複チェックして追記（sudo を使う）
-            ssh ${SSH_OPTS} vagrant@"${host}" \
+            ssh vagrant@"${host}" \
                 "grep -qxF '${line}' /etc/hosts || echo '${line}' | sudo tee -a /etc/hosts > /dev/null"
         done
 
