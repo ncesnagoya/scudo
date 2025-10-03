@@ -25,6 +25,9 @@ Python 3.10
 - Uptane
 上記ScudoのSubmoduleとして結合 (https://github.com/ncesnagoya/obsolete-reference-implementation/tree/scudo_new_uptane) branch: scudo_new_uptane
 
+### Ubuntuへのログイン方法
+ログイン画面でユーザー選択時に画面右下の歯車アイコンをクリック。「Ubuntu on Xorg」を選択し、ログインする。
+
 ### VMのセットアップ
 以下のスクリプトを実行すると、①VM間の鍵交換、②developVMで.ssh/config作成、③各VMの/etc/hostsの作成を実行します。
 ```bash
