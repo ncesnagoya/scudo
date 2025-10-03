@@ -233,7 +233,7 @@ def main():
             send_command_to_tmux(host, session_name, cmds)
             print(f"[{terminal_title}] を立ち上げ {cmds} を実行しました")
             # 少し待つ（SSH 接続が確立するまで）
-            time.sleep(4)
+            time.sleep(5)
 
         # マッピング: terminal title -> (host, session)
         mapping = {title: (host, session) for (title, host, session, *_) in ALL_WINDOWS}
