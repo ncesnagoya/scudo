@@ -8,6 +8,9 @@ vehicle → imagerepo, director
 COMMENTOUT
 
 set -e
+# パッケージのインストール
+sudo apt update
+sudo apt install -y wmctrl
 
 # 秘密鍵・公開鍵の格納先
 KEY_FILE="$HOME/.ssh/id_rsa"
@@ -35,7 +38,3 @@ bash setup_vms/setup_config.sh
 
 # hostsの登録
 bash setup_vms/setup_hosts.sh
-
-# ライブラリのインストール
-sudo apt update
-sudo apt install -y wmctrl
