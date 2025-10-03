@@ -238,7 +238,7 @@ def main():
         # マッピング: terminal title -> (host, session)
         mapping = {title: (host, session) for (title, host, session, *_) in ALL_WINDOWS}
 
-        time.sleep(5)
+        time.sleep(8)
         # 5.Primary,secondaryの初期化と更新
         init_cmds = {
             PRIMARY: "python3 primary/run_primary.py -i",
