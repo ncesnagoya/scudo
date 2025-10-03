@@ -20,16 +20,3 @@ sleep 3
 # in-toto初期化
 echo ">>>  in-totoの初期化"
 ./run_intoto_prep.sh
-
-case "$1" in
-    --killwindows )
-        # 終了したいターミナルタイトル一覧
-        TITLES=("timeserver" "imagerepo" "director" "primary" "secondary_a" "secondary_b" "attacker")
-
-        for title in "${TITLES[@]}"; do
-            echo "Stopping terminals with title: $title"
-            # タイトルに一致する gnome-terminal を全て終了
-            pkill -f "gnome-terminal.*$title"
-        done
-        ;;
-esac
