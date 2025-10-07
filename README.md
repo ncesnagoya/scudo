@@ -14,7 +14,7 @@ Python 3.10
 
 **git格納先**
 - Scudo
- 25.09.30現在、すべてのVMで利用するブランチは同じ。(https://www.nces.i.nagoya-u.ac.jp/gitlab/autosec/scudo/-/tree/scudo_develop_41f2914?ref_type=heads) branch: scudo_develop_41f2914
+ 25.09.30現在、すべてのVMで利用するブランチは同じ。(https://www.nces.i.nagoya-u.ac.jp/gitlab/autosec/scudo/-/tree/scudo_develop_41f2914?ref_type=heads) branch: scudo_main
 
 - in-toto
 上記ScudoのSubmoduleとして結合 (https://www.nces.i.nagoya-u.ac.jp/gitlab/autosec/in-toto/in-toto/-/tree/scudo_intoto?ref_type=heads) branch: scudo_intoto
@@ -28,10 +28,20 @@ Python 3.10
 ### Ubuntuへのログイン方法
 ログイン画面でユーザー選択時に画面右下の歯車アイコンをクリック。「Ubuntu on Xorg」を選択し、ログインする。
 
-### VMのセットアップ
+### VMのセットアップ（複数VM用）
 以下のスクリプトを実行すると、①VM間の鍵交換、②developVMで.ssh/config作成、③各VMの/etc/hostsの作成を実行します。
 ```bash
 bash setup_vms.sh
+```
+
+#### 単体VMと複数VMでの実行の切り替え
+デフォルトは複数VM用となっています。
+```bash
+# 単体VM実行用に切り替え
+bash setup_vms.sh --replace_single
+
+# 複数VM実行用に切り替え
+bash setup_vms.sh --replace_multi
 ```
 
 ### 前処理
@@ -39,19 +49,14 @@ bash setup_vms.sh
 ```bash
 cd scudo
 bash run_scudo_prep.sh
+
+# 単体VM用
+bash run_scudo_prep.sh --single
 ```
 
 ## in-toto demo [![CI](https://github.com/in-toto/demo/actions/workflows/ci.yml/badge.svg)](https://github.com/in-toto/demo/actions/workflows/ci.yml)
 
 in-totoは、セキュアなソフトウェアサプライチェーンの開発プロセスを実現します。
-
-### in-toto demoの初期化
-in-totoのデモ実行前に初期化をします。※run_scudo_prep.sh実行後は初期化不要
-
-```bash
-# develop ターミナルにて実行
-./run_intoto_prep.sh
-```
 
 ###  正常系の実行
 in-totoのデモ（正常系）を一括で実行します（実行はすべてdevelopターミナル）。
@@ -96,6 +101,13 @@ in-totoのデモ（正常系）を一括で実行します（実行はすべてd
 補足："--stepall"以外の引数指定時、2つ目の引数に"--all"を指定すると以降の処理がすべて実行される
 (例) ./run_intoto.sh --build --all (Step build〜更新ファイルをUptaneリポジトリに格納まですべて実行)
 
+### in-toto demoの初期化
+in-totoのデモ実行前に初期化をします。※run_scudo_prep.sh実行後は初期化不要
+
+```bash
+# develop ターミナルにて実行
+./run_intoto_prep.sh
+```
 
 ### 攻撃の実行
 攻撃の種類は全部で6種類。各攻撃実行前にはin-toto demoの初期化が必要。
@@ -195,6 +207,7 @@ attacker/attack_intoto_replay.sh
 ./run_intoto.sh
 ```
 
+
 ## Uptene demo
 UptaneはセキュアなOTA Updateを実現します。
 
@@ -203,6 +216,9 @@ uptaneのデモ（正常系）を一括で実行します（実行はすべてde
 
 ```bash
 ./run_uptane.sh
+
+# 単体VM用
+./run_uptane.sh --single
 ```
 
 #### 個別に実行する場合
@@ -210,6 +226,9 @@ uptaneのデモ（正常系）を一括で実行します（実行はすべてde
 1. Directorリポジトリtargetファイルの初期化
 ```bash
 ./run_uptane_prep.sh --clear_vehicle_targets
+
+# 単体VM用
+./run_uptane_prep.sh --clear_vehicle_targets_single
 ```
 
 2. リポジトリで新たな更新ファイルに対してメタデータを作成
@@ -221,23 +240,40 @@ A~Cいずれかを実行
 ./run_uptane.sh --delivering_B
 # C
 ./run_uptane.sh --delivering_C
+
+# 単体VM用
+# A
+./run_uptane.sh --delivering_A_single
+# B
+./run_uptane.sh --delivering_B_single
+# C
+./run_uptane.sh --delivering_C_single
 ```
 
 3. 自動車ECU更新
 ```bash
 # primary, secondary_a, secondary_b を順に更新
 ./run_uptane.sh --update
+
+# 単体VM用
+./run_uptane.sh --update_single
 ```
 もしくは個別で更新
 ```bash
-# primary のみを更新
+# primary のみ更新
 ./run_uptane.sh --update_p
-
-# secondary_a のみを更新
+# secondary_a のみ更新
 ./run_uptane.sh --update_sA
-
-# secondary_b のみを更新
+# secondary_b のみ更新
 ./run_uptane.sh --update_sB
+
+# 単体VM用
+# primary のみ更新
+./run_uptane.sh --update_p_single
+# secondary_a のみ更新
+./run_uptane.sh --update_sA_single
+# secondary_b のみ更新
+./run_uptane.sh --update_sB_single
 ```
 
 ### 攻撃の実行
@@ -245,16 +281,28 @@ A~Cいずれかを実行
 
 #### Arbitrary software attack
 - 鍵流出なし
+更新ファイルとメタデータを準備
 ```bash 
 # develop ターミナルにて実行
 ./run_uptane_prep.sh --clear_vehicle_targets
 ./run_uptane.sh --delivering_B
 
+# 単体VM用
+./run_uptane_prep.sh --clear_vehicle_targets_single
+./run_uptane.sh --delivering_B_single
+```
+攻撃実行
+```bash 
 # attackerターミナルにて実行
 attacker/attack_uptane_arbitrary_software.sh --without_key_attack
-
+```
+PrimaryECUの更新
+```bash 
 # develop ターミナルにて実行
 ./run_uptane.sh --update_p
+
+# 単体VM用
+./run_uptane.sh --update_p_single
 ```
 
 **攻撃からの回復**
@@ -264,16 +312,28 @@ attacker/attack_uptane_arbitrary_software.sh --without_key_attack
 ```
 
 - 鍵流出片方（Directorの鍵が流出）
+更新ファイルとメタデータを準備
 ```bash
 # develop ターミナルにて実行
 ./run_uptane_prep.sh --clear_vehicle_targets
 ./run_uptane.sh --delivering_B
 
+# 単体VM用
+./run_uptane_prep.sh --clear_vehicle_targets_single
+./run_uptane.sh --delivering_B_single
+```
+攻撃実行
+```bash 
 # attackerターミナルにて実行
 attacker/attack_uptane_arbitrary_software.sh --key_compromise_dirctor
-
+```
+PrimaryECUの更新
+```bash 
 # develop ターミナルにて実行
 ./run_uptane.sh --update_p
+
+# 単体VM用
+./run_uptane.sh --update_p_single
 ```
 
 **攻撃からの回復**
@@ -281,35 +341,63 @@ attacker/attack_uptane_arbitrary_software.sh --key_compromise_dirctor
 ```bash
 # attackerターミナルにて実行
 attacker/attack_uptane_arbitrary_software.sh --key_compromise_imagerepo
-
+```
+```bash 
 # develop ターミナルにて実行
 ./run_uptane.sh --update
+
+# 単体VM用
+./run_uptane.sh --update_p_single
 ```
 
 - 鍵流出両方
+更新ファイルとメタデータを準備
 ```bash
 # develop ターミナルにて実行
 ./run_uptane_prep.sh --clear_vehicle_targets
 ./run_uptane.sh --delivering_B
 
+# 単体VM用
+./run_uptane_prep.sh --clear_vehicle_targets_single
+./run_uptane.sh --delivering_B_single
+```
+攻撃実行
+```bash 
 # attackerターミナルにて実行
 attacker/attack_uptane_arbitrary_software.sh --key_compromise
-
+```
+PrimaryECUの更新
+```bash 
 # develop ターミナルにて実行
 ./run_uptane.sh --update
+
+# 単体VM用
+./run_uptane.sh --update_single
 ```
 
 ####  Rollback attack
+更新ファイルとメタデータを準備
 ```bash
 # develop ターミナルにて実行
 ./run_uptane_prep.sh --clear_vehicle_targets
 ./run_uptane.sh --delivering_B
 
+# 単体VM用
+./run_uptane_prep.sh --clear_vehicle_targets_single
+./run_uptane.sh --delivering_B_single
+```
+攻撃実行
+```bash 
 # attackerターミナルにて実行
 attacker/attack_uptane_rollback.sh
-
+```
+PrimaryECUの更新
+```bash 
 # develop ターミナルにて実行
 ./run_uptane.sh --update_p
+
+# 単体VM用
+./run_uptane.sh --update_p_single
 ```
 
 **攻撃からの回復**
@@ -319,16 +407,28 @@ attacker/attack_uptane_rollback.sh
 ```
 
 ####  Mix-and-match attack
+更新ファイルとメタデータを準備
 ```bash
 # develop ターミナルにて実行
 ./run_uptane_prep.sh --clear_vehicle_targets
 ./run_uptane.sh --delivering_D
 
+# 単体VM用
+./run_uptane_prep.sh --clear_vehicle_targets_single
+./run_uptane.sh --delivering_D_single
+```
+攻撃実行
+```bash 
 # attackerターミナルにて実行
 attacker/attack_uptane_mixandmatch.sh
-
+```
+PrimaryECUの更新
+```bash 
 # develop ターミナルにて実行
 ./run_uptane.sh --update
+
+# 単体VM用
+./run_uptane.sh --update_single
 ```
 
 **攻撃からの回復**
@@ -342,6 +442,9 @@ attacker/attack_uptane_mixandmatch.sh
 ```bash
 # develop ターミナルにて実行
 ./run_uptane_prep.sh
+
+# 単体VM用
+./run_uptane_prep.sh --prep_single
 ```
 
 ## ディレクトリ構成
@@ -368,6 +471,7 @@ tree  # If you don't have tree, try 'find .' instead
 # │   ├── demo             鍵等格納
 # │   ├── uptane
 # ├── timeserver            Timeserverのデモ用ファルを格納
+# ├── setup_vms  　　　　　 環境構築用
 # ├── check_metadata.py     in-totoのLayout file/Link metadataの中身を確認可能
 # ├── run_intoto.py         in-totoデモ実行用ファイル
 # ├── run_intoto.sh         in-totoコマンド
@@ -377,6 +481,7 @@ tree  # If you don't have tree, try 'find .' instead
 # ├── run_uptane.sh         Uptaneコマンド
 # ├── run_uptane_prep.sh    Uptaneコマンド(初期化用)
 # ├── dev-requirements.txt  環境構築用
+# ├── setup_vms.sh  　　　　環境構築用
 # └── setup.py              環境構築用
 
 ```
@@ -397,9 +502,16 @@ Directorリポジトリで更新用のtargetファイルとして登録する更
 
 # もしくはリセット（develop ターミナルにて実行）
 ./run_uptane_prep.sh
+
+# 単体VM用
+# develop ターミナルにて実行
+./run_uptane_prep.sh --clear_vehicle_targets_single
+
+# もしくはリセット（develop ターミナルにて実行）
+./run_uptane_prep.sh --prep_single
 ```
 
--------------------- ここまで 2025/04/21  nosho ----------------------------------------
+-------------------- ここまで 2025/10/07  nosho ----------------------------------------
 
 ## Getting started
 

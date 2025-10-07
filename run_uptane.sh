@@ -78,6 +78,22 @@ exec_delivering_for_2secondaries() {
     "
 }
 
+usage() {
+    cat <<'USAGE'
+Usage:
+  None  # prep multi (demo実行)
+  --single
+  --update --update_single
+  --update_p --update_p_single
+  --update_sA --update_sA_single
+  --update_sB--update_sB_single
+  --delivering_A --delivering_A_single
+  --delivering_B --delivering_B_single
+  --delivering_C --delivering_C_single
+  --delivering_D--delivering_D_single
+  --recovery_from_mix_and_match_attack
+USAGE
+}
 
 if [ $# -eq 0 ]; then
     TARGET="update.bin"
@@ -107,6 +123,89 @@ if [ $# -eq 0 ]; then
 fi
 
 case "$1" in
+    --single )
+        TARGET="update.bin"
+        echo ">>>  Image repositoryでメタデータ作成"
+        python3 imagerepo/run_image_repo.py -d ${TARGET}
+        echo ">>>  Director repositoryでメタデータ作成"
+        python3 director/run_director_repo.py -d ${TARGET}
+
+        sleep 8
+        echo ">>>  repositoryでメタデータ作成完了"
+
+        echo ">>>  Primary ECUの更新"
+        python3 primary/run_primary.py -u
+        sleep 12
+        echo ">>>  Primary ECUの更新完了"
+
+        echo ">>>  secondaryA ECUの更新"
+        python3 secondary/run_secondary.py -u
+
+        echo ">>>  secondaryB ECUの更新"
+        python3 secondary/run_secondary.py -u2
+
+        sleep 6
+        echo ">>>  secondary ECUの更新完了"
+
+        exit 0
+        ;;
+
+    --update_single )
+        echo ">>>  Primary ECUの更新"
+        python3 primary/run_primary.py -u
+        echo ">>>  secondaryA ECUの更新"
+        python3 secondary/run_secondary.py -u
+        echo ">>>  secondaryB ECUの更新"
+        python3 secondary/run_secondary.py -u2
+        ;;
+
+    --update_p_single )
+        echo ">>>  Primary ECUの更新"
+        python3 primary/run_primary.py -u
+        ;;
+    
+    --update_sA_single )
+        echo ">>>  secondaryA ECUの更新"
+        python3 secondary/run_secondary.py -u
+        ;;
+    
+    --update_sB_single )
+        echo ">>>  secondaryB ECUの更新"
+        python3 secondary/run_secondary.py -u2
+        ;;
+
+    --delivering_A_single )
+        TARGET="update.bin"    
+        echo ">>>  Image repositoryでメタデータ作成"
+        python3 imagerepo/run_image_repo.py -d ${TARGET}
+        echo ">>>  Director repositoryでメタデータ作成"
+        python3 director/run_director_repo.py -d ${TARGET}
+        ;;        
+
+    --delivering_B_single )
+        echo ">>>  Image repositoryでメタデータ作成"
+        python3 imagerepo/run_image_repo.py -d ${TARGET}
+        echo ">>>  Director repositoryでメタデータ作成"
+        python3 director/run_director_repo.py -d ${TARGET}
+        ;; 
+
+    --delivering_C_single )
+        TARGET="update.txt"    
+        echo ">>>  Image repositoryでメタデータ作成"
+        python3 imagerepo/run_image_repo.py -d ${TARGET}
+        echo ">>>  Director repositoryでメタデータ作成"
+        python3 director/run_director_repo.py -d ${TARGET}
+        ;; 
+
+    --delivering_D_single )
+        echo ">>>  Image repositoryとDirector repositoryで2つのSecondaryメタデータを作成"
+        python3 imagerepo/run_image_repo.py -d ${TARGET};
+        python3 imagerepo/run_image_repo.py -d ${TARGET2}
+
+        python3 director/run_director_repo.py -d ${TARGET};
+        python3 director/run_director_repo.py -d2 ${TARGET2}
+        ;; 
+
     --update )
         echo ">>>  Primary ECUの更新"
         exec_primary_update
@@ -161,7 +260,7 @@ case "$1" in
 
     * )
         echo "Invalid option: $1"
-        echo "Usage: $0 {--update_p --update_sA --update_sB --delivering_A --delivering_B --delivering_C --delivering_D}"
+        echo usage
         exit 1
         ;;
 esac

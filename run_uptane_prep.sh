@@ -70,6 +70,23 @@ init_metadata_imagerepo() {
     "
 }
 
+usage() {
+    cat <<'USAGE'
+Usage:
+  None  # prep multi (clean + open)
+  --prep_single
+  --delete
+  --delete_single
+  --clean
+  --clean_single
+  --clear_vehicle_targets
+  --clear_vehicle_targets_single
+  --recovery_from_without_asa
+  --recovery_from_rollback_attack
+  --recovery_from_mix_and_match_attack
+USAGE
+}
+
 
 if [ $# -eq 0 ]; then
     # 実行ターミナルのタイトルをdevelopに設定
@@ -92,11 +109,38 @@ if [ $# -eq 0 ]; then
 fi
 
 case "$1" in
+    --prep_single )
+        # 実行ターミナルのタイトルをdevelopに設定
+        echo -ne "\033]0;develop\007"
+
+        echo ">>>  初期化前ファイル削除"
+        python3 imagerepo/run_image_repo.py -c
+        python3 director/run_director_repo.py -c
+        python3 primary/run_primary.py -c
+
+        # 引数--clean指定時: 初期化（sessionの終了とターミナルの削除のみ実行）
+        python3 run_uptane.py -c --vm single
+        echo ">>>  初期化 (セッション終了/ターミナル削除)"
+
+        # 引数--open指定時: 新規ターミナルの立ち上げを実行
+        python3 run_uptane.py -o --vm single
+        echo ">>>  新規ターミナルの立ち上げ完了"
+
+        exit 0
+        ;;
+
     --delete )
         echo ">>>  初期化前ファイル削除"
         clean_imagerepo
         clean_director
         clean_vehicle
+        ;;
+
+    --delete_single )
+        echo ">>>  初期化前ファイル削除"
+        python3 imagerepo/run_image_repo.py -c
+        python3 director/run_director_repo.py -c
+        python3 primary/run_primary.py -c
         ;;
 
     --clean )
@@ -109,13 +153,37 @@ case "$1" in
         echo ">>>  初期化 (セッション終了/ターミナル削除)"
         ;;
 
+    --clean_single )
+        echo ">>>  初期化前ファイル削除"
+        python3 imagerepo/run_image_repo.py -c
+        python3 director/run_director_repo.py -c
+        python3 primary/run_primary.py -c
+
+        python3 run_uptane.py -c --vm single
+        echo ">>>  初期化 (セッション終了/ターミナル削除)"
+        ;;
+
     --clear_vehicle_targets )
         echo ">>>  Directorのtargets情報を削除"
         delete_vehicle_targets
         clear_vehicle_targets
         init_metadata_imagerepo
         python3 director/run_director_repo.py -ct
-        # bash run_uptane.sh --update
+        ;;
+
+    --clear_vehicle_targets_single )
+        echo ">>>  Directorのtargets情報を削除"
+        # delete_vehicle_targets
+        python3 primary/run_primary.py -cm
+        # clear_vehicle_targets
+        python3 director/run_director_repo.py -ct
+        python3 director/run_director_repo.py -d infotainment_firmware.txt
+        python3 director/run_director_repo.py -d2 infotainment_firmware.txt
+        # init_metadata_imagerepo
+        python3 imagerepo/run_image_repo.py -d infotainment_firmware.txt
+        python3 imagerepo/run_image_repo.py -d infotainment_firmware.txt
+
+        python3 director/run_director_repo.py -ct
         ;;
 
     --recovery_from_without_asa )
@@ -135,7 +203,7 @@ case "$1" in
 
     * )
         echo "Invalid option: $1"
-        echo "Usage: {--delete --clean --clear_vehicle_targets --recovery_from_without_asa --recovery_from_rollback_attack --recovery_from_mix_and_match_attack}"
+        echo usage
         exit 1
         ;;
 esac

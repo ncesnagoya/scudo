@@ -28,7 +28,7 @@ VEHICLE = "vehicle"
 
 # 必要なターミナルをセット
 # (タイトル, SSHホスト, tmuxセッション名, x, y, width, height, 初期コマンド)
-ALL_WINDOWS = [
+MULTI_ALL_WINDOWS = [
     ("timeserver", None, "timeserver", 0, 700, 400, 300,
      "cd ~/scudo && python3 primary/run_primary.py -ts"),
     (IMAGEREPO, f"{VAGRANT}@{IMAGEREPO}", IMAGEREPO, 650, 600, 550, 530,
@@ -43,6 +43,31 @@ ALL_WINDOWS = [
      "cd ~/scudo"),
     (ATTACKER, f"{VAGRANT}@{ATTACKER}", ATTACKER, 0, 680, 650, 450,
      "cd ~/scudo")
+]
+
+SINGLE_ALL_WINDOWS = [
+    ("timeserver", None, "timeserver", 0, 700, 400, 300,
+     "cd ~/scudo && python3 primary/run_primary.py -ts"),
+    (IMAGEREPO, None, IMAGEREPO, 650, 600, 550, 530,
+     "cd ~/scudo && python3 imagerepo/run_image_repo.py -i"),
+    (DIRECTOR, None, DIRECTOR, 650, 0, 550, 530,
+     "cd ~/scudo && python3 director/run_director_repo.py -i"),
+    (PRIMARY, None, PRIMARY, 1200, 0, 800, 530, "cd ~/scudo"),
+    (SECONDARY_B, None, SECONDARY_B, 1200, 600, 800, 530, "cd ~/scudo"),
+    (SECONDARY_A, None, SECONDARY_A, 1200, 600, 800, 530, "cd ~/scudo"),
+    (ATTACKER, None, ATTACKER, 0, 680, 650, 450, "cd ~/scudo")
+]
+
+MULTI_UPDATE_CMD = [
+    ("./run_uptane.sh", "--update_p"),
+    ("./run_uptane.sh", "--update_sA"),
+    ("./run_uptane.sh", "--update_sB"),
+]
+
+SINGLE_UPDATE_CMD = [
+    ("python3", "primary/run_primary.py", "-u"),
+    ("python3", "secondary/run_secondary.py", "-u"),
+    ("python3", "secondary/run_secondary.py", "-u2"),
 ]
 
 
@@ -170,7 +195,22 @@ def main():
     parser.add_argument("-um", "--undo_mix_and_match_attack",
                         help="undo mix and match attack",
                         nargs="?", const="firmware.img")
+    parser.add_argument("--vm", choices=["multi", "single"], default="multi",
+                        help="Select which window set to open")
     args = parser.parse_args()
+
+    # VM数（単体or複数）により処理変更
+    window_sets = {
+        "multi": MULTI_ALL_WINDOWS,
+        "single": SINGLE_ALL_WINDOWS,
+    }
+    ALL_WINDOWS = window_sets[args.vm]
+
+    update_cmd_sets = {
+        "multi": MULTI_UPDATE_CMD,
+        "single": SINGLE_UPDATE_CMD,
+    }
+    update_cmd = update_cmd_sets[args.vm]
 
     """
     攻撃からの回復
@@ -251,11 +291,6 @@ def main():
             # print(f"[{term}] sent: {cmd}")
             time.sleep(8)
 
-        update_cmd = [
-            ["./run_uptane.sh", "--update_p"],
-            ["./run_uptane.sh", "--update_sA"],
-            ["./run_uptane.sh", "--update_sB"],
-        ]
         for cmd in update_cmd:
             # print("running:", cmd)
             subprocess.run(cmd, check=True)
