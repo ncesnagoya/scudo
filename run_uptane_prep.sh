@@ -6,117 +6,110 @@ IMAGEREPO="imagerepo"
 DIRECTOR="directorrepo"
 VEHICLE="vehicle"
 
+# 共通のPYTHONPATH
+PYTHONPATH="/home/vagrant/scudo:/home/vagrant/scudo/uptane/demo:/home/vagrant/scudo/uptane:/home/vagrant/scudo/uptane/src:/home/vagrant/scudo/uptane/src/tuf"
+
+exec_command() {
+    local target_host="$1"
+    shift # 最初の引数（ホスト）を除外
+    local commands=("$@")
+
+    if [ "$target_host" = "local" ]; then
+        for cmd in "${commands[@]}"; do
+            eval "$cmd"
+        done
+    else
+        echo ">>> SSH available: executing on ${target_host}"
+        ssh "${USER}@${target_host}" bash -s <<EOF
+echo 'Connected to ${target_host}';
+export PYTHONPATH=${PYTHONPATH};
+cd ~/scudo;
+$(printf '%s\n' "${commands[@]}")
+EOF
+    fi
+}
+
 clean_imagerepo() {
-    ssh ${USER}@${IMAGEREPO} "
-        echo 'SSH connection OK';
-        hostname;
-        export PYTHONPATH=/home/vagrant/scudo:/home/vagrant/scudo/uptane/demo:/home/vagrant/scudo/uptane:/home/vagrant/scudo/uptane/src:/home/vagrant/scudo/uptane/src/tuf;
-        cd ~/scudo; 
-        python3 imagerepo/run_image_repo.py -c
-    "
+    exec_command "${IMAGEREPO}" "python3 imagerepo/run_image_repo.py -c"
+}
+
+clean_imagerepo_local() {
+    exec_command "local" "python3 imagerepo/run_image_repo.py -c"
 }
 
 clean_director() {
-    ssh ${USER}@${DIRECTOR} "
-        echo 'SSH connection OK';
-        hostname;
-        export PYTHONPATH=/home/vagrant/scudo:/home/vagrant/scudo/uptane/demo:/home/vagrant/scudo/uptane:/home/vagrant/scudo/uptane/src:/home/vagrant/scudo/uptane/src/tuf;
-        cd ~/scudo; 
-        python3 director/run_director_repo.py -c
-    "
+    exec_command "${DIRECTOR}" "python3 director/run_director_repo.py -c"
+}
+
+clean_director_local() {
+    exec_command "local" "python3 director/run_director_repo.py -c"
 }
 
 clean_vehicle() {
-    ssh ${USER}@${VEHICLE} "
-        echo 'SSH connection OK';
-        hostname;
-        export PYTHONPATH=/home/vagrant/scudo:/home/vagrant/scudo/uptane/demo:/home/vagrant/scudo/uptane:/home/vagrant/scudo/uptane/src:/home/vagrant/scudo/uptane/src/tuf;
-        cd ~/scudo; 
-        python3 primary/run_primary.py -c
-    "
+    exec_command "${VEHICLE}" "python3 primary/run_primary.py -c"
+}
+
+clean_vehicle_local() {
+    exec_command "local" "python3 primary/run_primary.py -c"
 }
 
 delete_vehicle_targets() {
-    ssh ${USER}@${VEHICLE} "
-        echo 'SSH connection OK';
-        hostname;
-        export PYTHONPATH=/home/vagrant/scudo:/home/vagrant/scudo/uptane/demo:/home/vagrant/scudo/uptane:/home/vagrant/scudo/uptane/src:/home/vagrant/scudo/uptane/src/tuf;
-        cd ~/scudo; 
-        python3 primary/run_primary.py -cm
-    "
+    exec_command "${VEHICLE}" "python3 primary/run_primary.py -cm"
+}
+
+delete_vehicle_targets_local() {
+    exec_command "local" "python3 primary/run_primary.py -cm"
 }
 
 clear_vehicle_targets() {
-    ssh ${USER}@${DIRECTOR} "
-        echo 'SSH connection OK';
-        hostname;
-        export PYTHONPATH=/home/vagrant/scudo:/home/vagrant/scudo/uptane/demo:/home/vagrant/scudo/uptane:/home/vagrant/scudo/uptane/src:/home/vagrant/scudo/uptane/src/tuf;
-        cd ~/scudo; 
-        rm -f /home/vagrant/scudo/director/democar/targets/*
-        python3 director/run_director_repo.py -ct
-        python3 director/run_director_repo.py -d infotainment_firmware.txt
-        python3 director/run_director_repo.py -d2 infotainment_firmware.txt
-    "
+    exec_command "${DIRECTOR}" \
+        "rm -f /home/vagrant/scudo/director/democar/targets/*" \
+        "python3 director/run_director_repo.py -ct" \
+        "python3 director/run_director_repo.py -d infotainment_firmware.txt" \
+        "python3 director/run_director_repo.py -d2 infotainment_firmware.txt"
+}
+
+clear_vehicle_targets_local() {
+    exec_command "local" \
+        "python3 director/run_director_repo.py -ct" \
+        "python3 director/run_director_repo.py -d infotainment_firmware.txt" \
+        "python3 director/run_director_repo.py -d2 infotainment_firmware.txt"
 }
 
 init_metadata_imagerepo() {
-    ssh ${USER}@${IMAGEREPO} "
-        echo 'SSH connection OK';
-        hostname;
-        export PYTHONPATH=/home/vagrant/scudo:/home/vagrant/scudo/uptane/demo:/home/vagrant/scudo/uptane:/home/vagrant/scudo/uptane/src:/home/vagrant/scudo/uptane/src/tuf;
-        cd ~/scudo;
-        python3 imagerepo/run_image_repo.py -d infotainment_firmware.txt
-        python3 imagerepo/run_image_repo.py -d infotainment_firmware.txt
-    "
+    exec_command "${IMAGEREPO}" \
+        "python3 imagerepo/run_image_repo.py -d infotainment_firmware.txt" \
+        "python3 imagerepo/run_image_repo.py -d infotainment_firmware.txt"
+}
+
+init_metadata_imagerepo_local() {
+    exec_command "local" \
+        "python3 imagerepo/run_image_repo.py -d infotainment_firmware.txt" \
+        "python3 imagerepo/run_image_repo.py -d infotainment_firmware.txt"
 }
 
 usage() {
     cat <<'USAGE'
 Usage:
   None  # prep multi (clean + open)
-  --prep_single
-  --delete
-  --delete_single
-  --clean
-  --clean_single
-  --clear_vehicle_targets
-  --clear_vehicle_targets_single
-  --recovery_from_without_asa
-  --recovery_from_rollback_attack
-  --recovery_from_mix_and_match_attack
+  --delete            : Delete metadatas and artifacts (SSH/local)
+  --clean             : Delete metadatas, end session and delete the terminals  (SSH/local)
+  --clear_vehicle_targets: Clear vehicle directorrepo's targets  (SSH/local)
+  --recovery_from_without_asa: Recovery from Arbitrary Software Attack (non key)
+  --recovery_from_rollback_attack: Recovery from Rollback attack
+  --recovery_from_mix_and_match_attack: Recovery from Mix and match attack
 USAGE
 }
 
-
 if [ $# -eq 0 ]; then
-    # 実行ターミナルのタイトルをdevelopに設定
-    echo -ne "\033]0;develop\007"
-
-    echo ">>>  初期化前ファイル削除"
-    clean_imagerepo
-    clean_director
-    clean_vehicle
-
-    # 引数--clean指定時: 初期化（sessionの終了とターミナルの削除のみ実行）
-    python3 run_uptane.py -c
-    echo ">>>  初期化 (セッション終了/ターミナル削除)"
-
-    # 引数--open指定時: 新規ターミナルの立ち上げを実行
-    python3 run_uptane.py -o
-    echo ">>>  新規ターミナルの立ち上げ完了"
-
-    exit 0
-fi
-
-case "$1" in
-    --prep_single )
+    if grep -q "localhost" uptane/demo/pinned.json ; then
         # 実行ターミナルのタイトルをdevelopに設定
         echo -ne "\033]0;develop\007"
 
         echo ">>>  初期化前ファイル削除"
-        python3 imagerepo/run_image_repo.py -c
-        python3 director/run_director_repo.py -c
-        python3 primary/run_primary.py -c
+        clean_imagerepo_local
+        clean_director_local
+        clean_vehicle_local
 
         # 引数--clean指定時: 初期化（sessionの終了とターミナルの削除のみ実行）
         python3 run_uptane.py -c --vm single
@@ -127,63 +120,78 @@ case "$1" in
         echo ">>>  新規ターミナルの立ち上げ完了"
 
         exit 0
-        ;;
+    else
+        # 実行ターミナルのタイトルをdevelopに設定
+        echo -ne "\033]0;develop\007"
 
-    --delete )
         echo ">>>  初期化前ファイル削除"
         clean_imagerepo
         clean_director
         clean_vehicle
-        ;;
 
-    --delete_single )
-        echo ">>>  初期化前ファイル削除"
-        python3 imagerepo/run_image_repo.py -c
-        python3 director/run_director_repo.py -c
-        python3 primary/run_primary.py -c
+        # 引数--clean指定時: 初期化（sessionの終了とターミナルの削除のみ実行）
+        python3 run_uptane.py -c
+        echo ">>>  初期化 (セッション終了/ターミナル削除)"
+
+        # 引数--open指定時: 新規ターミナルの立ち上げを実行
+        python3 run_uptane.py -o
+        echo ">>>  新規ターミナルの立ち上げ完了"
+
+        exit 0
+    fi
+fi
+
+case "$1" in
+    --delete )
+        if grep -q "localhost" uptane/demo/pinned.json ; then
+            echo ">>>  初期化前ファイル削除"
+            clean_imagerepo_local
+            clean_director_local
+            clean_vehicle_local
+        else
+            echo ">>>  初期化前ファイル削除"
+            clean_imagerepo
+            clean_director
+            clean_vehicle
+        fi
         ;;
 
     --clean )
-        echo ">>>  初期化前ファイル削除"
-        clean_imagerepo
-        clean_director
-        clean_vehicle
+        if grep -q "localhost" uptane/demo/pinned.json ; then
+            echo ">>>  初期化前ファイル削除"
+            clean_imagerepo_local
+            clean_director_local
+            clean_vehicle_local
 
-        python3 run_uptane.py -c
-        echo ">>>  初期化 (セッション終了/ターミナル削除)"
-        ;;
+            python3 run_uptane.py -c --vm single
+            echo ">>>  初期化 (セッション終了/ターミナル削除)"
+        else
+            echo ">>>  初期化前ファイル削除"
+            clean_imagerepo
+            clean_director
+            clean_vehicle
 
-    --clean_single )
-        echo ">>>  初期化前ファイル削除"
-        python3 imagerepo/run_image_repo.py -c
-        python3 director/run_director_repo.py -c
-        python3 primary/run_primary.py -c
-
-        python3 run_uptane.py -c --vm single
-        echo ">>>  初期化 (セッション終了/ターミナル削除)"
+            python3 run_uptane.py -c
+            echo ">>>  初期化 (セッション終了/ターミナル削除)"
+        fi
         ;;
 
     --clear_vehicle_targets )
-        echo ">>>  Directorのtargets情報を削除"
-        delete_vehicle_targets
-        clear_vehicle_targets
-        init_metadata_imagerepo
-        python3 director/run_director_repo.py -ct
-        ;;
-
-    --clear_vehicle_targets_single )
-        echo ">>>  Directorのtargets情報を削除"
-        # delete_vehicle_targets
-        python3 primary/run_primary.py -cm
-        # clear_vehicle_targets
-        python3 director/run_director_repo.py -ct
-        python3 director/run_director_repo.py -d infotainment_firmware.txt
-        python3 director/run_director_repo.py -d2 infotainment_firmware.txt
-        # init_metadata_imagerepo
-        python3 imagerepo/run_image_repo.py -d infotainment_firmware.txt
-        python3 imagerepo/run_image_repo.py -d infotainment_firmware.txt
-
-        python3 director/run_director_repo.py -ct
+        if grep -q "localhost" uptane/demo/pinned.json ; then
+            echo ">>>  Directorのtargets情報を削除"
+            delete_vehicle_targets_local
+            clear_vehicle_targets_local
+            init_metadata_imagerepo_local
+            # bash ./run_uptane.sh --update
+            python3 director/run_director_repo.py -ct
+        else
+            echo ">>>  Directorのtargets情報を削除"
+            delete_vehicle_targets
+            clear_vehicle_targets
+            init_metadata_imagerepo
+            exec_command "${DIRECTOR}" \
+                "python3 director/run_director_repo.py -ct"
+        fi
         ;;
 
     --recovery_from_without_asa )

@@ -9,253 +9,244 @@ ATTACKER="attacker"
 TARGET="firmware.img"
 TARGET2="firmware2.img"
 
+# 共通のPYTHONPATH
+PYTHONPATH="/home/vagrant/scudo:/home/vagrant/scudo/uptane/demo:/home/vagrant/scudo/uptane:/home/vagrant/scudo/uptane/src:/home/vagrant/scudo/uptane/src/tuf"
+
+exec_command() {
+    local target_host="$1"
+    shift # 最初の引数（ホスト）を除外
+    local commands=("$@")
+
+    if [ "$target_host" = "local" ]; then
+        for cmd in "${commands[@]}"; do
+            eval "$cmd"
+        done
+    else
+        echo ">>> SSH available: executing on ${target_host}"
+        ssh "${USER}@${target_host}" bash -s <<EOF
+echo 'Connected to ${target_host}';
+export PYTHONPATH=${PYTHONPATH};
+cd ~/scudo;
+$(printf '%s\n' "${commands[@]}")
+EOF
+    fi
+}
+
 exec_primary_update() {
-    ssh ${USER}@${VEHICLE} "
-        echo 'SSH connection OK';
-        hostname;
-        export PYTHONPATH=/home/vagrant/scudo:/home/vagrant/scudo/uptane/demo:/home/vagrant/scudo/uptane:/home/vagrant/scudo/uptane/src:/home/vagrant/scudo/uptane/src/tuf
-        cd ~/scudo; 
-        python3 primary/run_primary.py -u
-    "
+    echo ">>>  Primary ECUの更新"
+    exec_command "${VEHICLE}" "python3 primary/run_primary.py -u"
+}
+
+exec_primary_update_local() {
+    echo ">>>  Primary ECUの更新"
+    exec_command "local" "python3 primary/run_primary.py -u"
 }
 
 exec_secondaryA_update() {
-    ssh ${USER}@${VEHICLE} "
-        echo 'SSH connection OK';
-        hostname;
-        export PYTHONPATH=/home/vagrant/scudo:/home/vagrant/scudo/uptane/demo:/home/vagrant/scudo/uptane:/home/vagrant/scudo/uptane/src:/home/vagrant/scudo/uptane/src/tuf;
-        cd ~/scudo; 
-        python3 secondary/run_secondary.py -u
-    "
+    echo ">>>  secondaryA ECUの更新"
+    exec_command "${VEHICLE}" "python3 secondary/run_secondary.py -u"
+}
+
+exec_secondaryA_update_local() {
+    echo ">>>  secondaryA ECUの更新"
+    exec_command "local" "python3 secondary/run_secondary.py -u"
 }
 
 exec_secondaryB_update() {
-    ssh ${USER}@${VEHICLE} "
-        echo 'SSH connection OK';
-        hostname;
-        export PYTHONPATH=/home/vagrant/scudo:/home/vagrant/scudo/uptane/demo:/home/vagrant/scudo/uptane:/home/vagrant/scudo/uptane/src:/home/vagrant/scudo/uptane/src/tuf;
-        cd ~/scudo; 
-        python3 secondary/run_secondary.py -u2
-    "
+    echo ">>>  secondaryB ECUの更新"
+    exec_command "${VEHICLE}" "python3 secondary/run_secondary.py -u2"
+}
+
+exec_secondaryB_update_local() {
+    echo ">>>  secondaryB ECUの更新"
+    exec_command "local" "python3 secondary/run_secondary.py -u2"
 }
 
 exec_delivering_imagerepo() {
-    ssh ${USER}@${IMAGEREPO} "
-        echo 'SSH connection OK';
-        hostname;
-        export PYTHONPATH=/home/vagrant/scudo:/home/vagrant/scudo/uptane/demo:/home/vagrant/scudo/uptane:/home/vagrant/scudo/uptane/src:/home/vagrant/scudo/uptane/src/tuf;
-        cd ~/scudo;
-        python3 imagerepo/run_image_repo.py -d ${TARGET}
-    "
+    echo ">>>  Image repositoryでメタデータ作成"
+    exec_command "${IMAGEREPO}" \
+        "python3 imagerepo/run_image_repo.py -d ${TARGET}"
+}
+
+exec_delivering_imagerepo_local() {
+    echo ">>>  Image repositoryでメタデータ作成"
+    exec_command "local" \
+        "python3 imagerepo/run_image_repo.py -d ${TARGET}"
 }
 
 exec_delivering_director() {
-    ssh ${USER}@${DIRECTOR} "
-        echo 'SSH connection OK';
-        hostname;
-        export PYTHONPATH=/home/vagrant/scudo:/home/vagrant/scudo/uptane/demo:/home/vagrant/scudo/uptane:/home/vagrant/scudo/uptane/src:/home/vagrant/scudo/uptane/src/tuf;
-        cd ~/scudo;
-        python3 director/run_director_repo.py -d ${TARGET}
-    "
+    echo ">>>  Director repositoryでメタデータ作成"
+    exec_command "${DIRECTOR}" \
+        "python3 director/run_director_repo.py -d ${TARGET}"
+}
+
+exec_delivering_director_local() {
+    echo ">>>  Director repositoryでメタデータ作成"
+    exec_command "local" \
+        "python3 director/run_director_repo.py -d ${TARGET}"
 }
 
 exec_delivering_for_2secondaries() {
-    ssh ${USER}@${IMAGEREPO} "
-        echo 'SSH connection OK';
-        hostname;
-        export PYTHONPATH=/home/vagrant/scudo:/home/vagrant/scudo/uptane/demo:/home/vagrant/scudo/uptane:/home/vagrant/scudo/uptane/src:/home/vagrant/scudo/uptane/src/tuf;
-        cd ~/scudo;
-        python3 imagerepo/run_image_repo.py -d ${TARGET};
-        python3 imagerepo/run_image_repo.py -d ${TARGET2}
-    "
-    ssh ${USER}@${DIRECTOR} "
-        echo 'SSH connection OK';
-        hostname;
-        export PYTHONPATH=/home/vagrant/scudo:/home/vagrant/scudo/uptane/demo:/home/vagrant/scudo/uptane:/home/vagrant/scudo/uptane/src:/home/vagrant/scudo/uptane/src/tuf;
-        cd ~/scudo;
-        python3 director/run_director_repo.py -d ${TARGET};
-        python3 director/run_director_repo.py -d2 ${TARGET2}
-    "
+    echo ">>>  Image repositoryとDirector repositoryで2つのSecondaryメタデータを作成"
+    exec_command "${IMAGEREPO}" \
+        "python3 imagerepo/run_image_repo.py -d ${TARGET}" \
+        "python3 imagerepo/run_image_repo.py -d ${TARGET2}"
+
+    exec_command "${DIRECTOR}" \
+        "python3 director/run_director_repo.py -d ${TARGET}" \
+        "python3 director/run_director_repo.py -d2 ${TARGET2}"
+}
+
+exec_delivering_for_2secondaries_local() {
+    echo ">>>  Image repositoryとDirector repositoryで2つのSecondaryメタデータを作成"
+    exec_command "local" \
+        "python3 imagerepo/run_image_repo.py -d ${TARGET}" \
+        "python3 imagerepo/run_image_repo.py -d ${TARGET2}"
+
+    exec_command "local" \
+        "python3 director/run_director_repo.py -d ${TARGET}" \
+        "python3 director/run_director_repo.py -d2 ${TARGET2}"
 }
 
 usage() {
     cat <<'USAGE'
 Usage:
-  None  # prep multi (demo実行)
-  --single
-  --update --update_single
-  --update_p --update_p_single
-  --update_sA --update_sA_single
-  --update_sB--update_sB_single
-  --delivering_A --delivering_A_single
-  --delivering_B --delivering_B_single
-  --delivering_C --delivering_C_single
-  --delivering_D--delivering_D_single
-  --recovery_from_mix_and_match_attack
+  None              : run all
+  --update          : Vehicle update (SSH/local)
+  --update_p        : Primary update (SSH/local)
+  --update_sA       : Secondary A update (SSH/local)
+  --update_sB       : Secondary B update (SSH/local)
+  --delivering_imagerepo: Delivering from ImageRepo(SSH/local)
+  --delivering_director: Delivering from DirectorRepo(SSH/local)
+  --delivering_A    : Delivering from ImageRepo and DirectorRepo(SSH/local)
+  --delivering_B    : Delivering from ImageRepo and DirectorRepo(SSH/local)
+  --delivering_C    : Delivering from ImageRepo and DirectorRepo(SSH/local)
+  --delivering_D    : Delivering from ImageRepo and DirectorRepo(SSH/local)
 USAGE
 }
 
 if [ $# -eq 0 ]; then
     TARGET="update.bin"
-    echo ">>>  Image repositoryでメタデータ作成"
-    exec_delivering_imagerepo
-    echo ">>>  Director repositoryでメタデータ作成"
-    exec_delivering_director
+    if grep -q "localhost" uptane/demo/pinned.json ; then
+        exec_delivering_imagerepo_local
+        exec_delivering_director_local
+        sleep 8
 
-    sleep 8
-    echo ">>>  repositoryでメタデータ作成完了"
+        exec_primary_update_local
+        sleep 12
+        exec_secondaryA_update_local
+        exec_secondaryB_update_local
 
-    echo ">>>  Primary ECUの更新"
-    exec_primary_update
-    sleep 12
-    echo ">>>  Primary ECUの更新完了"
+        sleep 6
+        exit 0
+    else
+        exec_delivering_imagerepo
+        exec_delivering_director
+        sleep 8
 
-    echo ">>>  secondaryA ECUの更新"
-    exec_secondaryA_update
+        exec_primary_update
+        sleep 12
+        exec_secondaryA_update
+        exec_secondaryB_update
 
-    echo ">>>  secondaryB ECUの更新"
-    exec_secondaryB_update
-
-    sleep 6
-    echo ">>>  secondary ECUの更新完了"
-
-    exit 0
+        sleep 6
+        exit 0
+    fi
 fi
 
 case "$1" in
-    --single )
-        TARGET="update.bin"
-        echo ">>>  Image repositoryでメタデータ作成"
-        python3 imagerepo/run_image_repo.py -d ${TARGET}
-        echo ">>>  Director repositoryでメタデータ作成"
-        python3 director/run_director_repo.py -d ${TARGET}
-
-        sleep 8
-        echo ">>>  repositoryでメタデータ作成完了"
-
-        echo ">>>  Primary ECUの更新"
-        python3 primary/run_primary.py -u
-        sleep 12
-        echo ">>>  Primary ECUの更新完了"
-
-        echo ">>>  secondaryA ECUの更新"
-        python3 secondary/run_secondary.py -u
-
-        echo ">>>  secondaryB ECUの更新"
-        python3 secondary/run_secondary.py -u2
-
-        sleep 6
-        echo ">>>  secondary ECUの更新完了"
-
-        exit 0
-        ;;
-
-    --update_single )
-        echo ">>>  Primary ECUの更新"
-        python3 primary/run_primary.py -u
-        echo ">>>  secondaryA ECUの更新"
-        python3 secondary/run_secondary.py -u
-        echo ">>>  secondaryB ECUの更新"
-        python3 secondary/run_secondary.py -u2
-        ;;
-
-    --update_p_single )
-        echo ">>>  Primary ECUの更新"
-        python3 primary/run_primary.py -u
-        ;;
-    
-    --update_sA_single )
-        echo ">>>  secondaryA ECUの更新"
-        python3 secondary/run_secondary.py -u
-        ;;
-    
-    --update_sB_single )
-        echo ">>>  secondaryB ECUの更新"
-        python3 secondary/run_secondary.py -u2
-        ;;
-
-    --delivering_A_single )
-        TARGET="update.bin"    
-        echo ">>>  Image repositoryでメタデータ作成"
-        python3 imagerepo/run_image_repo.py -d ${TARGET}
-        echo ">>>  Director repositoryでメタデータ作成"
-        python3 director/run_director_repo.py -d ${TARGET}
-        ;;        
-
-    --delivering_B_single )
-        echo ">>>  Image repositoryでメタデータ作成"
-        python3 imagerepo/run_image_repo.py -d ${TARGET}
-        echo ">>>  Director repositoryでメタデータ作成"
-        python3 director/run_director_repo.py -d ${TARGET}
-        ;; 
-
-    --delivering_C_single )
-        TARGET="update.txt"    
-        echo ">>>  Image repositoryでメタデータ作成"
-        python3 imagerepo/run_image_repo.py -d ${TARGET}
-        echo ">>>  Director repositoryでメタデータ作成"
-        python3 director/run_director_repo.py -d ${TARGET}
-        ;; 
-
-    --delivering_D_single )
-        echo ">>>  Image repositoryとDirector repositoryで2つのSecondaryメタデータを作成"
-        python3 imagerepo/run_image_repo.py -d ${TARGET};
-        python3 imagerepo/run_image_repo.py -d ${TARGET2}
-
-        python3 director/run_director_repo.py -d ${TARGET};
-        python3 director/run_director_repo.py -d2 ${TARGET2}
-        ;; 
-
     --update )
-        echo ">>>  Primary ECUの更新"
-        exec_primary_update
-        echo ">>>  secondaryA ECUの更新"
-        exec_secondaryA_update
-        echo ">>>  secondaryB ECUの更新"
-        exec_secondaryB_update
+        if grep -q "localhost" uptane/demo/pinned.json ; then
+            exec_primary_update_local
+            exec_secondaryA_update_local
+            exec_secondaryB_update_local
+        else
+            exec_primary_update
+            exec_secondaryA_update
+            exec_secondaryB_update
+        fi
         ;;
 
     --update_p )
-        echo ">>>  Primary ECUの更新"
-        exec_primary_update
+        if grep -q "localhost" uptane/demo/pinned.json ; then
+            exec_primary_update_local
+        else
+            exec_primary_update
+        fi
         ;;
     
     --update_sA )
-        echo ">>>  secondaryA ECUの更新"
-        exec_secondaryA_update
+        if grep -q "localhost" uptane/demo/pinned.json ; then
+            exec_secondaryA_update_local
+        else
+            exec_secondaryA_update
+        fi
         ;;
     
     --update_sB )
-        echo ">>>  secondaryB ECUの更新"
-        exec_secondaryB_update
+        if grep -q "localhost" uptane/demo/pinned.json ; then
+            exec_secondaryB_update_local
+        else
+            exec_secondaryB_update
+        fi
+        ;;
+
+    --delivering_imagerepo )
+        TARGET="update.bin"
+        if grep -q "localhost" uptane/demo/pinned.json ; then
+            exec_delivering_imagerepo_local
+        else
+            exec_delivering_imagerepo
+        fi
+        ;;
+    
+    --delivering_director )
+        TARGET="update.bin"
+        if grep -q "localhost" uptane/demo/pinned.json ; then
+            exec_delivering_director_local
+        else
+            exec_delivering_director
+        fi
         ;;
 
     --delivering_A )
-        TARGET="update.bin"    
-        echo ">>>  Image repositoryでメタデータ作成"
-        exec_delivering_imagerepo
-        echo ">>>  Director repositoryでメタデータ作成"
-        exec_delivering_director
+        TARGET="update.bin"
+        if grep -q "localhost" uptane/demo/pinned.json ; then
+            exec_delivering_imagerepo_local
+            exec_delivering_director_local
+        else
+            exec_delivering_imagerepo
+            exec_delivering_director
+        fi
         ;;        
 
     --delivering_B )
-        echo ">>>  Image repositoryでメタデータ作成"
-        exec_delivering_imagerepo
-        echo ">>>  Director repositoryでメタデータ作成"
-        exec_delivering_director
+        if grep -q "localhost" uptane/demo/pinned.json ; then
+            exec_delivering_imagerepo_local
+            exec_delivering_director_local
+        else
+            exec_delivering_imagerepo
+            exec_delivering_director
+        fi
         ;; 
 
     --delivering_C )
-        TARGET="update.txt"    
-        echo ">>>  Image repositoryでメタデータ作成"
-        exec_delivering_imagerepo
-        echo ">>>  Director repositoryでメタデータ作成"
-        exec_delivering_director
+        TARGET="update.txt"
+        if grep -q "localhost" uptane/demo/pinned.json ; then
+            exec_delivering_imagerepo_local
+            exec_delivering_director_local
+        else
+            exec_delivering_imagerepo
+            exec_delivering_director
+        fi 
         ;; 
 
     --delivering_D )
-        echo ">>>  Image repositoryとDirector repositoryで2つのSecondaryメタデータを作成"
-        exec_delivering_for_2secondaries
+        if grep -q "localhost" uptane/demo/pinned.json ; then
+            exec_delivering_for_2secondaries_local
+        else
+            exec_delivering_for_2secondaries
+        fi
         ;; 
 
     * )
