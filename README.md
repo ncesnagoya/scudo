@@ -49,9 +49,6 @@ bash setup_vms.sh --replace_multi
 ```bash
 cd scudo
 bash run_scudo_prep.sh
-
-# 単体VM用
-bash run_scudo_prep.sh --single
 ```
 
 ## in-toto demo [![CI](https://github.com/in-toto/demo/actions/workflows/ci.yml/badge.svg)](https://github.com/in-toto/demo/actions/workflows/ci.yml)
@@ -216,9 +213,6 @@ uptaneのデモ（正常系）を一括で実行します（実行はすべてde
 
 ```bash
 ./run_uptane.sh
-
-# 単体VM用
-./run_uptane.sh --single
 ```
 
 #### 個別に実行する場合
@@ -226,9 +220,6 @@ uptaneのデモ（正常系）を一括で実行します（実行はすべてde
 1. Directorリポジトリtargetファイルの初期化
 ```bash
 ./run_uptane_prep.sh --clear_vehicle_targets
-
-# 単体VM用
-./run_uptane_prep.sh --clear_vehicle_targets_single
 ```
 
 2. リポジトリで新たな更新ファイルに対してメタデータを作成
@@ -236,27 +227,20 @@ A~Cいずれかを実行
 ```bash
 # A
 ./run_uptane.sh --delivering_A
+    # A-imagerepo
+    ./run_uptane.sh --delivering_imagerepo
+    # A-directorrepo
+    ./run_uptane.sh --delivering_director
 # B
 ./run_uptane.sh --delivering_B
 # C
 ./run_uptane.sh --delivering_C
-
-# 単体VM用
-# A
-./run_uptane.sh --delivering_A_single
-# B
-./run_uptane.sh --delivering_B_single
-# C
-./run_uptane.sh --delivering_C_single
 ```
 
 3. 自動車ECU更新
 ```bash
 # primary, secondary_a, secondary_b を順に更新
 ./run_uptane.sh --update
-
-# 単体VM用
-./run_uptane.sh --update_single
 ```
 もしくは個別で更新
 ```bash
@@ -266,14 +250,6 @@ A~Cいずれかを実行
 ./run_uptane.sh --update_sA
 # secondary_b のみ更新
 ./run_uptane.sh --update_sB
-
-# 単体VM用
-# primary のみ更新
-./run_uptane.sh --update_p_single
-# secondary_a のみ更新
-./run_uptane.sh --update_sA_single
-# secondary_b のみ更新
-./run_uptane.sh --update_sB_single
 ```
 
 ### 攻撃の実行
@@ -286,10 +262,6 @@ A~Cいずれかを実行
 # develop ターミナルにて実行
 ./run_uptane_prep.sh --clear_vehicle_targets
 ./run_uptane.sh --delivering_B
-
-# 単体VM用
-./run_uptane_prep.sh --clear_vehicle_targets_single
-./run_uptane.sh --delivering_B_single
 ```
 攻撃実行
 ```bash 
@@ -300,9 +272,6 @@ PrimaryECUの更新
 ```bash 
 # develop ターミナルにて実行
 ./run_uptane.sh --update_p
-
-# 単体VM用
-./run_uptane.sh --update_p_single
 ```
 
 **攻撃からの回復**
@@ -317,10 +286,6 @@ PrimaryECUの更新
 # develop ターミナルにて実行
 ./run_uptane_prep.sh --clear_vehicle_targets
 ./run_uptane.sh --delivering_B
-
-# 単体VM用
-./run_uptane_prep.sh --clear_vehicle_targets_single
-./run_uptane.sh --delivering_B_single
 ```
 攻撃実行
 ```bash 
@@ -331,9 +296,6 @@ PrimaryECUの更新
 ```bash 
 # develop ターミナルにて実行
 ./run_uptane.sh --update_p
-
-# 単体VM用
-./run_uptane.sh --update_p_single
 ```
 
 **攻撃からの回復**
@@ -345,9 +307,6 @@ attacker/attack_uptane_arbitrary_software.sh --key_compromise_imagerepo
 ```bash 
 # develop ターミナルにて実行
 ./run_uptane.sh --update
-
-# 単体VM用
-./run_uptane.sh --update_p_single
 ```
 
 - 鍵流出両方
@@ -356,10 +315,6 @@ attacker/attack_uptane_arbitrary_software.sh --key_compromise_imagerepo
 # develop ターミナルにて実行
 ./run_uptane_prep.sh --clear_vehicle_targets
 ./run_uptane.sh --delivering_B
-
-# 単体VM用
-./run_uptane_prep.sh --clear_vehicle_targets_single
-./run_uptane.sh --delivering_B_single
 ```
 攻撃実行
 ```bash 
@@ -370,9 +325,6 @@ PrimaryECUの更新
 ```bash 
 # develop ターミナルにて実行
 ./run_uptane.sh --update
-
-# 単体VM用
-./run_uptane.sh --update_single
 ```
 
 ####  Rollback attack
@@ -381,10 +333,6 @@ PrimaryECUの更新
 # develop ターミナルにて実行
 ./run_uptane_prep.sh --clear_vehicle_targets
 ./run_uptane.sh --delivering_B
-
-# 単体VM用
-./run_uptane_prep.sh --clear_vehicle_targets_single
-./run_uptane.sh --delivering_B_single
 ```
 攻撃実行
 ```bash 
@@ -395,9 +343,6 @@ PrimaryECUの更新
 ```bash 
 # develop ターミナルにて実行
 ./run_uptane.sh --update_p
-
-# 単体VM用
-./run_uptane.sh --update_p_single
 ```
 
 **攻撃からの回復**
@@ -412,10 +357,6 @@ PrimaryECUの更新
 # develop ターミナルにて実行
 ./run_uptane_prep.sh --clear_vehicle_targets
 ./run_uptane.sh --delivering_D
-
-# 単体VM用
-./run_uptane_prep.sh --clear_vehicle_targets_single
-./run_uptane.sh --delivering_D_single
 ```
 攻撃実行
 ```bash 
@@ -426,9 +367,6 @@ PrimaryECUの更新
 ```bash 
 # develop ターミナルにて実行
 ./run_uptane.sh --update
-
-# 単体VM用
-./run_uptane.sh --update_single
 ```
 
 **攻撃からの回復**
@@ -442,9 +380,13 @@ PrimaryECUの更新
 ```bash
 # develop ターミナルにて実行
 ./run_uptane_prep.sh
+```
 
-# 単体VM用
-./run_uptane_prep.sh --prep_single
+### Uptane デモの終了
+デモを終了し、ターミナルを削除する
+```bash
+# develop ターミナルにて実行
+./run_scudo_prep.sh --uptane_clean
 ```
 
 ## ディレクトリ構成
@@ -502,13 +444,6 @@ Directorリポジトリで更新用のtargetファイルとして登録する更
 
 # もしくはリセット（develop ターミナルにて実行）
 ./run_uptane_prep.sh
-
-# 単体VM用
-# develop ターミナルにて実行
-./run_uptane_prep.sh --clear_vehicle_targets_single
-
-# もしくはリセット（develop ターミナルにて実行）
-./run_uptane_prep.sh --prep_single
 ```
 
 -------------------- ここまで 2025/10/07  nosho ----------------------------------------
