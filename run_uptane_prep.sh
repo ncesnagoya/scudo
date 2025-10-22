@@ -181,16 +181,21 @@ case "$1" in
             echo ">>>  Directorのtargets情報を削除"
             delete_vehicle_targets_local
             clear_vehicle_targets_local
-            init_metadata_imagerepo_local
+            # init_metadata_imagerepo_local
+            python3 imagerepo/run_image_repo.py -d infotainment_firmware.txt
+            python3 imagerepo/run_image_repo.py -d infotainment_firmware.txt
             # bash ./run_uptane.sh --update
             python3 director/run_director_repo.py -ct
         else
             echo ">>>  Directorのtargets情報を削除"
             delete_vehicle_targets
             clear_vehicle_targets
-            init_metadata_imagerepo
-            exec_command "${DIRECTOR}" \
-                "python3 director/run_director_repo.py -ct"
+            # init_metadata_imagerepo
+            python3 imagerepo/run_image_repo.py -d infotainment_firmware.txt
+            python3 imagerepo/run_image_repo.py -d infotainment_firmware.txt
+            python3 director/run_director_repo.py -ct
+            # exec_command "${DIRECTOR}" \
+            #     "python3 director/run_director_repo.py -ct"
         fi
         ;;
 

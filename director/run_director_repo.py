@@ -31,6 +31,10 @@ def main():
                         help="init director repository")
     parser.add_argument("-jtd", "--json_to_der", nargs="?",
                         help="init director repository")
+    parser.add_argument("--backup", action="store_true",
+                        help="backup metadata")
+    parser.add_argument("--create", action="store_true",
+                        help="create metadata")
     args = parser.parse_args()
 
     vin = 'democar'
@@ -88,6 +92,22 @@ def main():
     if args.json_to_der:
         dd.convert_metadata_json_to_der(vin, args.json_to_der)
         print(f"{vin}の{args.json_to_der}.jsonを.derに変換")
+
+    # メタデータのバックアップ
+    if args.backup:
+        server = ServerProxy(
+            f"http://{demo.DIRECTOR_SERVER_HOST}:{demo.DIRECTOR_SERVER_PORT}/RPC2",
+            allow_none=True)
+        server.backup_metadata(vin)
+        print("メタデータをバックアップしました")
+
+    # メタデータの更新
+    if args.create:
+        server = ServerProxy(
+            f"http://{demo.DIRECTOR_SERVER_HOST}:{demo.DIRECTOR_SERVER_PORT}/RPC2",
+            allow_none=True)
+        server.write_director_repo(vin)
+        print("メタデータ作成し、更新しました")
 
 
 if __name__ == "__main__":

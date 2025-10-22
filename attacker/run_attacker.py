@@ -75,15 +75,15 @@ def main():
         server = ServerProxy(
             f"http://{demo.DIRECTOR_SERVER_HOST}:{demo.DIRECTOR_SERVER_PORT}/RPC2",
             allow_none=True)
-        # メタデータのバックアップ
-        server.backup_metadata(vin)
-        # メタデータの更新
-        server.write_director_repo(vin)
+        # # メタデータのバックアップ
+        # server.backup_metadata(vin)
+        # # メタデータの更新
+        # server.write_director_repo(vin)
 
-        # primaryECUの更新
-        primary_server = ServerProxy(
-            f"http://{demo.PRIMARY_SERVER_HOST}:30701/RPC2", allow_none=True)
-        primary_server.update_cycle()
+        # # primaryECUの更新
+        # primary_server = ServerProxy(
+        #     f"http://{demo.PRIMARY_SERVER_HOST}:30701/RPC2", allow_none=True)
+        # primary_server.update_cycle()
 
         # メタデータのバージョンダウン
         server.replay_metadata(vin)
@@ -99,19 +99,19 @@ def main():
 
     # mix and match attackからの回復
     if args.mix_and_match_attack:
-        iserver = ServerProxy(
-            f"http://{demo.IMAGE_REPO_SERVICE_HOST}:{demo.IMAGE_REPO_SERVICE_PORT}/RPC2",
-            allow_none=True)
-        # imagerepo更新ファイルの準備(デフォルトimage: firmware.img)
-        iserver.delivering_an_update()
-        iserver.delivering_an_update("firmware2.img")
+        # iserver = ServerProxy(
+        #     f"http://{demo.IMAGE_REPO_SERVICE_HOST}:{demo.IMAGE_REPO_SERVICE_PORT}/RPC2",
+        #     allow_none=True)
+        # # imagerepo更新ファイルの準備(デフォルトimage: firmware.img)
+        # iserver.delivering_an_update()
+        # iserver.delivering_an_update("firmware2.img")
 
         dserver = ServerProxy(
             f"http://{demo.DIRECTOR_SERVER_HOST}:{demo.DIRECTOR_SERVER_PORT}/RPC2",
             allow_none=True)
-        # director更新ファイルの準備(デフォルトimage: firmware.img)
-        dserver.delivering_an_update(ecu_serial, vin)
-        dserver.delivering_an_update("TCU2democar", vin, "firmware2.img")
+        # # director更新ファイルの準備(デフォルトimage: firmware.img)
+        # dserver.delivering_an_update(ecu_serial, vin)
+        # dserver.delivering_an_update("TCU2democar", vin, "firmware2.img")
 
         # directorに対してmix and match攻撃を実行
         dserver.mix_and_match_attack(args.mix_and_match_attack)
