@@ -51,7 +51,7 @@ def main():
 
         # targets追加(Python の XML-RPCでは位置引数のみ。キーワード引数はサポート外)
         server.delivering_an_update('TCUdemocar', vin, args.delivering)
-        print("SecondaryAのメタデータ作成完了")
+        print(">>>  SecondaryAのメタデータ作成完了")
 
     # secondaryBのメタデータ作成
     if args.delivering2:
@@ -62,7 +62,7 @@ def main():
 
         # targets追加(Python の XML-RPCでは位置引数のみ。キーワード引数はサポート外)
         server.delivering_an_update('TCU2democar', vin, args.delivering2)
-        print("SecondaryBのメタデータ作成完了")
+        print(">>>  SecondaryBのメタデータ作成完了")
 
     if args.clear_vehicle_targets:
         server = ServerProxy(
@@ -70,7 +70,7 @@ def main():
             allow_none=True)
         server.clear_vehicle_targets(vin)
         server.write_director_repo(vin)
-        print("Director repositoryのtargetsを削除しました")
+        print(">>>  Director repositoryのtargetsを削除しました")
 
     if args.clean:
         base_dir = 'director'
@@ -99,7 +99,7 @@ def main():
             f"http://{demo.DIRECTOR_SERVER_HOST}:{demo.DIRECTOR_SERVER_PORT}/RPC2",
             allow_none=True)
         server.backup_metadata(vin)
-        print("メタデータをバックアップしました")
+        print(">>>  メタデータをバックアップしました")
 
     # メタデータの更新
     if args.create:
@@ -107,7 +107,7 @@ def main():
             f"http://{demo.DIRECTOR_SERVER_HOST}:{demo.DIRECTOR_SERVER_PORT}/RPC2",
             allow_none=True)
         server.write_director_repo(vin)
-        print("メタデータ作成し、更新しました")
+        print(">>>  メタデータ作成し、更新しました")
 
 
 if __name__ == "__main__":

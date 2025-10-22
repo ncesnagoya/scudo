@@ -174,7 +174,7 @@ def main():
             allow_none=True)
 
         primary_server.update_cycle()
-        print("primaryECU updated")
+        print(">>>  primaryECU updated")
 
     if args.init:
         dp.clean_slate()

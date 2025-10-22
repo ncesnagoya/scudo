@@ -34,7 +34,7 @@ def main():
 
         # targets追加
         server.delivering_an_update(args.delivering)
-        print("delivering実行")
+        print(">>>  delivering実行")
 
     if args.clean:
         # Image削除

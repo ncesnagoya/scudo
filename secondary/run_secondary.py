@@ -29,7 +29,7 @@ def main():
             allow_none=True)
 
         secondary_server.update_cycle()
-        print("secondaryECU updated")
+        print(">>>  secondaryECU updated")
 
     if args.update2:
         secondary_server = ServerProxy(
@@ -37,7 +37,7 @@ def main():
             allow_none=True)
 
         secondary_server.update_cycle()
-        print("secondaryECU updated")
+        print(">>>  secondaryECU updated")
 
     if args.init:
         ds.clean_slate()

@@ -11,7 +11,7 @@ case "$1" in
         # cd ..
         ;;
 
-    --key_compromise_dirctor )
+    --key_compromise_director )
         python3 attacker/run_attacker.py --director_key_attack
         # cd ..
         ;;
@@ -29,7 +29,7 @@ case "$1" in
 
     * )
         echo "Invalid option: $1"
-        echo "Usage: $0 {--without_key_attack --key_compromise_dirctor --key_compromise}"
+        echo "Usage: $0 {--without_key_attack --key_compromise_director --key_compromise}"
         cd ..
         exit 1
         ;;
