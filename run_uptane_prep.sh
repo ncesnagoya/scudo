@@ -1,6 +1,8 @@
 #!/bin/bash
 # 実行権限：chmod +x run_uptane_prep.sh
 
+chmod +x *.sh
+
 USER="vagrant"
 IMAGEREPO="imagerepo"
 DIRECTOR="directorrepo"
@@ -63,7 +65,6 @@ delete_vehicle_targets_local() {
 
 clear_vehicle_targets() {
     exec_command "${DIRECTOR}" \
-        "rm -f /home/vagrant/scudo/director/democar/targets/*" \
         "python3 director/run_director_repo.py -ct" \
         "python3 director/run_director_repo.py -d infotainment_firmware.txt" \
         "python3 director/run_director_repo.py -d2 infotainment_firmware.txt"
@@ -77,23 +78,16 @@ clear_vehicle_targets_local() {
 }
 
 init_metadata_imagerepo() {
-    exec_command "${IMAGEREPO}" \
-        "python3 imagerepo/run_image_repo.py -d infotainment_firmware.txt" \
-        "python3 imagerepo/run_image_repo.py -d infotainment_firmware.txt"
-}
-
-init_metadata_imagerepo_local() {
-    exec_command "local" \
-        "python3 imagerepo/run_image_repo.py -d infotainment_firmware.txt" \
-        "python3 imagerepo/run_image_repo.py -d infotainment_firmware.txt"
+    python3 imagerepo/run_image_repo.py -d infotainment_firmware.txt
+    python3 imagerepo/run_image_repo.py -d infotainment_firmware.txt
 }
 
 usage() {
     cat <<'USAGE'
 Usage:
-  None  # prep multi (clean + open)
-  --delete            : Delete metadatas and artifacts (SSH/local)
-  --clean             : Delete metadatas, end session and delete the terminals  (SSH/local)
+  None: Initialization (SSH/local)
+  --delete: Delete metadatas and artifacts (SSH/local)
+  --clean: Delete metadatas, end session and delete the terminals  (SSH/local)
   --clear_vehicle_targets: Clear vehicle directorrepo's targets  (SSH/local)
   --recovery_from_without_asa: Recovery from Arbitrary Software Attack (non key)
   --recovery_from_rollback_attack: Recovery from Rollback attack
@@ -181,21 +175,15 @@ case "$1" in
             echo ">>>  Directorのtargets情報を削除"
             delete_vehicle_targets_local
             clear_vehicle_targets_local
-            # init_metadata_imagerepo_local
-            python3 imagerepo/run_image_repo.py -d infotainment_firmware.txt
-            python3 imagerepo/run_image_repo.py -d infotainment_firmware.txt
+            init_metadata_imagerepo
             # bash ./run_uptane.sh --update
             python3 director/run_director_repo.py -ct
         else
             echo ">>>  Directorのtargets情報を削除"
             delete_vehicle_targets
             clear_vehicle_targets
-            # init_metadata_imagerepo
-            python3 imagerepo/run_image_repo.py -d infotainment_firmware.txt
-            python3 imagerepo/run_image_repo.py -d infotainment_firmware.txt
+            init_metadata_imagerepo
             python3 director/run_director_repo.py -ct
-            # exec_command "${DIRECTOR}" \
-            #     "python3 director/run_director_repo.py -ct"
         fi
         ;;
 
@@ -216,7 +204,7 @@ case "$1" in
 
     * )
         echo "Invalid option: $1"
-        echo usage
+        usage
         exit 1
         ;;
 esac
