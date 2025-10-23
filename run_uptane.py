@@ -30,7 +30,7 @@ VEHICLE = "vehicle"
 # (タイトル, SSHホスト, tmuxセッション名, x, y, width, height, 初期コマンド)
 MULTI_ALL_WINDOWS = [
     ("timeserver", None, "timeserver", 0, 700, 400, 300,
-     "cd ~/scudo && python3 primary/run_primary.py -ts"),
+     "cd ~/scudo && python3 timeserver/run_timeserver.py"),
     (IMAGEREPO, f"{VAGRANT}@{IMAGEREPO}", IMAGEREPO, 650, 600, 550, 530,
      "cd ~/scudo && python3 imagerepo/run_image_repo.py -i"),
     (DIRECTOR, f"{VAGRANT}@{DIRECTOR}repo", DIRECTOR, 650, 0, 550, 530,
@@ -47,7 +47,7 @@ MULTI_ALL_WINDOWS = [
 
 SINGLE_ALL_WINDOWS = [
     ("timeserver", None, "timeserver", 0, 700, 400, 300,
-     "cd ~/scudo && python3 primary/run_primary.py -ts"),
+     "cd ~/scudo && python3 timeserver/run_timeserver.py"),
     (IMAGEREPO, None, IMAGEREPO, 650, 600, 550, 530,
      "cd ~/scudo && python3 imagerepo/run_image_repo.py -i"),
     (DIRECTOR, None, DIRECTOR, 650, 0, 550, 530,
