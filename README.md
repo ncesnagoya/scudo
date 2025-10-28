@@ -35,13 +35,13 @@ bash setup_vms.sh
 ```
 
 #### 単体VMと複数VMでの実行の切り替え
-デフォルトは複数VM用となっています。
+デフォルトは単体VM用となっています。
 ```bash
-# 単体VM実行用に切り替え
-bash setup_vms.sh --replace_single
-
 # 複数VM実行用に切り替え
 bash setup_vms.sh --replace_multi
+
+# 単体VM実行用に切り替え
+bash setup_vms.sh --replace_single
 ```
 
 ### 前処理
@@ -223,18 +223,23 @@ uptaneのデモ（正常系）を一括で実行します（実行はすべてde
 ```
 
 2. リポジトリで新たな更新ファイルに対してメタデータを作成
-A~Cいずれかを実行
+A~Dいずれかを実行
 ```bash
-# A
-./run_uptane.sh --delivering_A
-    # A-imagerepo
+# A imageファイル: firmware.img
+./run_uptane.sh --deliveringA
+
+# B imageファイル: update.bin
+./run_uptane.sh --deliveringB
+    # B-imagerepo
     ./run_uptane.sh --delivering_imagerepo
-    # A-directorrepo
+    # B-directorrepo
     ./run_uptane.sh --delivering_director
-# B
-./run_uptane.sh --delivering_B
-# C
-./run_uptane.sh --delivering_C
+# C imageファイル: firmware.img(secondaryA), firmware2.img(secondaryB)
+./run_uptane.sh --deliveringC_imagerepo
+./run_uptane.sh --deliveringC_director
+
+# D imageファイル: update.txt
+./run_uptane.sh --deliveringD
 ```
 
 3. 自動車ECU更新
@@ -261,7 +266,7 @@ A~Cいずれかを実行
 ```bash 
 # develop ターミナルにて実行
 ./run_uptane_prep.sh --clear_vehicle_targets
-./run_uptane.sh --delivering_B
+./run_uptane.sh --deliveringA
 ```
 攻撃実行
 ```bash 
@@ -285,7 +290,7 @@ PrimaryECUの更新
 ```bash
 # develop ターミナルにて実行
 ./run_uptane_prep.sh --clear_vehicle_targets
-./run_uptane.sh --delivering_B
+./run_uptane.sh --deliveringA
 ```
 攻撃実行
 ```bash 
@@ -314,7 +319,7 @@ attacker/attack_uptane_arbitrary_software.sh --key_compromise_imagerepo
 ```bash
 # develop ターミナルにて実行
 ./run_uptane_prep.sh --clear_vehicle_targets
-./run_uptane.sh --delivering_B
+./run_uptane.sh --deliveringA
 ```
 攻撃実行
 ```bash 
@@ -332,7 +337,7 @@ PrimaryECUの更新
 ```bash
 # develop ターミナルにて実行
 ./run_uptane_prep.sh --clear_vehicle_targets
-./run_uptane.sh --delivering_B
+./run_uptane.sh --deliveringB
 ```
 攻撃実行
 ```bash 
@@ -356,7 +361,8 @@ PrimaryECUの更新
 ```bash
 # develop ターミナルにて実行
 ./run_uptane_prep.sh --clear_vehicle_targets
-./run_uptane.sh --delivering_D
+./run_uptane.sh --deliveringC_imagerepo
+./run_uptane.sh --deliveringC_director
 ```
 攻撃実行
 ```bash 
@@ -386,7 +392,7 @@ PrimaryECUの更新
 デモを終了し、ターミナルを削除する
 ```bash
 # develop ターミナルにて実行
-./run_scudo_prep.sh --uptane_clean
+./run_uptane_prep.sh --clean
 ```
 
 ## ディレクトリ構成
