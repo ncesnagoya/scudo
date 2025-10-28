@@ -184,11 +184,6 @@ def main():
 
         primary_server.update_cycle()
 
-    if args.timeserver:
-        # demo.TIMESERVER_HOST = '192.168.194.20'
-        # demo.TIMESERVER_PORT = 30602
-        dt.listen()
-
     if args.delete_target:
         delete_target()
 
