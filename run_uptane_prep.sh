@@ -7,9 +7,21 @@ USER="vagrant"
 IMAGEREPO="imagerepo"
 DIRECTOR="directorrepo"
 VEHICLE="vehicle"
+TARGET="firmware.img"
 
 # 共通のPYTHONPATH
 PYTHONPATH="/home/vagrant/scudo:/home/vagrant/scudo/uptane/demo:/home/vagrant/scudo/uptane:/home/vagrant/scudo/uptane/src:/home/vagrant/scudo/uptane/src/tuf"
+
+add_target_to_director() {
+    echo ">>>  artifactsをuptaneリポジトリに追加します"
+    echo "put oem_repo/${TARGET} /home/vagrant/scudo/director/${TARGET}" | \
+    sftp ${USER}@${DIRECTOR} 
+    # SSH接続不可の場合の処理
+    if [ $? -ne 0 ]; then
+        echo "oem_repo/${TARGET}をdirectorリポジトリに保存します"
+        cp oem_repo/${TARGET} /home/vagrant/scudo/director/${TARGET}
+    fi
+}
 
 exec_command() {
     local target_host="$1"
@@ -32,19 +44,23 @@ EOF
 }
 
 clean_imagerepo() {
-    exec_command "${IMAGEREPO}" "python3 imagerepo/run_image_repo.py -c"
+    exec_command "${IMAGEREPO}" "python3 imagerepo/run_image_repo.py -c" \
+        "find ./imagerepo -type f \( -name '*.img' -o -name '*.bin' -o -name '*.txt' \) -delete 2> /dev/null"
 }
 
 clean_imagerepo_local() {
-    exec_command "local" "python3 imagerepo/run_image_repo.py -c"
+    exec_command "local" "python3 imagerepo/run_image_repo.py -c" \
+        "find ./imagerepo -type f \( -name '*.img' -o -name '*.bin' -o -name '*.txt' \) -delete 2> /dev/null"
 }
 
 clean_director() {
-    exec_command "${DIRECTOR}" "python3 director/run_director_repo.py -c"
+    exec_command "${DIRECTOR}" "python3 director/run_director_repo.py -c" \
+        "find ./director -type f \( -name '*.img' -o -name '*.bin' -o -name '*.txt' \) -delete 2> /dev/null"
 }
 
 clean_director_local() {
-    exec_command "local" "python3 director/run_director_repo.py -c"
+    exec_command "local" "python3 director/run_director_repo.py -c" \
+        "find ./director -type f \( -name '*.img' -o -name '*.bin' -o -name '*.txt' \) -delete 2> /dev/null"
 }
 
 clean_vehicle() {
@@ -175,6 +191,9 @@ case "$1" in
             echo ">>>  Directorのtargets情報を削除"
             delete_vehicle_targets_local
             clear_vehicle_targets_local
+            TARGET="infotainment_firmware.txt"
+            add_target_to_director
+          
             init_metadata_imagerepo
             # bash ./run_uptane.sh --update
             python3 director/run_director_repo.py -ct
@@ -182,6 +201,9 @@ case "$1" in
             echo ">>>  Directorのtargets情報を削除"
             delete_vehicle_targets
             clear_vehicle_targets
+            TARGET="infotainment_firmware.txt"
+            add_target_to_director
+
             init_metadata_imagerepo
             python3 director/run_director_repo.py -ct
         fi

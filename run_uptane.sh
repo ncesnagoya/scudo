@@ -10,6 +10,27 @@ TARGET="firmware.img"
 
 # 共通のPYTHONPATH
 PYTHONPATH="/home/vagrant/scudo:/home/vagrant/scudo/uptane/demo:/home/vagrant/scudo/uptane:/home/vagrant/scudo/uptane/src:/home/vagrant/scudo/uptane/src/tuf"
+add_target_to_imagerepo() {
+    echo ">>>  artifactsをuptaneリポジトリに追加します"
+    echo "put oem_repo/${TARGET} /home/vagrant/scudo/imagerepo/${TARGET}" | \
+    sftp ${USER}@${IMAGEREPO} 
+    # SSH接続不可の場合の処理
+    if [ $? -ne 0 ]; then
+        echo "oem_repo/${TARGET}をimageリポジトリに保存します"
+        cp oem_repo/${TARGET} /home/vagrant/scudo/imagerepo/${TARGET}
+    fi
+}
+
+add_target_to_director() {
+    echo ">>>  artifactsをuptaneリポジトリに追加します"
+    echo "put oem_repo/${TARGET} /home/vagrant/scudo/director/${TARGET}" | \
+    sftp ${USER}@${DIRECTOR} 
+    # SSH接続不可の場合の処理
+    if [ $? -ne 0 ]; then
+        echo "oem_repo/${TARGET}をdirectorリポジトリに保存します"
+        cp oem_repo/${TARGET} /home/vagrant/scudo/director/${TARGET}
+    fi
+}
 
 exec_primary_update() {
     echo ">>>  Primary ECUの更新"
@@ -60,6 +81,9 @@ USAGE
 
 if [ $# -eq 0 ]; then
     TARGET="update.bin"
+    add_target_to_imagerepo
+    add_target_to_director
+
     exec_delivering_imagerepo
     exec_delivering_director
 
@@ -91,39 +115,56 @@ case "$1" in
 
     --delivering_imagerepo )
         TARGET="update.bin"
+        add_target_to_imagerepo
         exec_delivering_imagerepo
         ;;
 
     --delivering_director )
         TARGET="update.bin"
+        add_target_to_director
         exec_delivering_director
         ;;
 
     --deliveringA )
+        add_target_to_imagerepo
+        add_target_to_director
+
         exec_delivering_imagerepo
         exec_delivering_director
         ;;        
 
     --deliveringB )
-        TARGET="update.bin"    
+        TARGET="update.bin"
+        add_target_to_imagerepo
+        add_target_to_director
+ 
         exec_delivering_imagerepo
         exec_delivering_director
         ;; 
 
     --deliveringC_imagerepo )
+        add_target_to_imagerepo
         exec_delivering_imagerepo
+
         TARGET="firmware2.img"
+        add_target_to_imagerepo
         exec_delivering_imagerepo
         ;; 
 
     --deliveringC_director )
+        add_target_to_director
         exec_delivering_director
-        TARGET="firmware2.img"        
+
+        TARGET="firmware2.img"
+        add_target_to_director
         exec_delivering_director2
         ;; 
 
     --deliveringD )
         TARGET="update.txt"
+        add_target_to_imagerepo
+        add_target_to_director
+
         exec_delivering_imagerepo
         exec_delivering_director
         ;; 
