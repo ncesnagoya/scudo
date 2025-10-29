@@ -110,7 +110,7 @@ in-totoのデモ実行前に初期化をします。※run_scudo_prep.sh実行�
 セミナー用の攻撃5種類, ソフトウェアサプライチェーン脅威の表に沿った攻撃6種類。各攻撃実行前にはin-toto demoの初期化が必要。
 
 #### セミナー用
-#### 01 ソースコードの置き換え攻撃
+#### 1. ソースコードの置き換え攻撃
 Step codeのmaterialsであるソースコードを改ざんする
 ```bash
 # attackerターミナルにて実行
@@ -120,7 +120,7 @@ attacker/attack_intoto_source_code_compromise.sh
 ./run_intoto.sh --code
 ```
 
-#### 02 ソースコードとメタデータの置き換え攻撃
+#### 2. ソースコードとメタデータの置き換え攻撃
 Step codeのmaterialsであるソースコードとLink metadataを改ざんする
 ```bash
 # attackerターミナルにて実行
@@ -130,7 +130,7 @@ attacker/attack_intoto_metadata_compromise.sh --link
 ./run_intoto.sh --code
 ```
 
-#### 03 ソースコードとメタデータの置き換え攻撃
+#### 3. ソースコードとメタデータの置き換え攻撃
 Step codeのmaterialsであるソースコードとLink metadata（鍵流出あり）を改ざんする
 ```bash
 # attackerターミナルにて実行
@@ -140,7 +140,7 @@ attacker/attack_intoto_metadata_compromise.sh --key_compromise_link
 ./run_intoto.sh
 ```
 
-#### 04 メタデータの置き換え攻撃
+#### 4. メタデータの置き換え攻撃
 Layout fileを改ざんする
 ```bash
 # attackerターミナルにて実行
@@ -150,7 +150,7 @@ attacker/attack_intoto_metadata_compromise.sh --layout
 ./run_intoto.sh --code
 ```
 
-#### 05 メタデータの置き換え攻撃
+#### 5. メタデータの置き換え攻撃
 Layout file (鍵流出あり) を改ざんする
 ```bash
 # attackerターミナルにて実行
@@ -161,7 +161,11 @@ attacker/attack_intoto_metadata_compromise.sh --key_compromise_layout
 ```
 
 #### ソフトウェアサプライチェーン脅威の表より
-※sshpasのインストールが必要：sudo apt update実行後にsudo apt install -y sshpassを実行
+※ sshpasのインストールが必要
+```bash
+sudo apt update
+sudo apt install -y sshpass
+```
 #### Surreptitious Changes (意図しないコード変更を含むソフトウェアを生成)
 - 鍵流出なし
 ```bash
@@ -504,6 +508,13 @@ Directorリポジトリで更新用のtargetファイルとして登録する更
 # もしくはリセット（develop ターミナルにて実行）
 ./run_uptane_prep.sh
 ```
+
+- **ターミナルが整列しない**
+ターミナルのは位置はwmctrlコマンドを利用している. このコマンドは「X11（X Window System）」上で機能する（Linuxのディスプレイサーバプロトコル）. Ubuntu22.04ではデフォルトが「Wayland」のため、以下の方法で切り替えが必要.
+1. Ubuntu ログイン画面へ移動
+2. ユーザー選択
+3. 右下の歯車アイコンをクリック
+4. 「Ubuntu on Xorg」を選択してログイン
 
 -------------------- ここまで 2025/10/07  nosho ----------------------------------------
 
