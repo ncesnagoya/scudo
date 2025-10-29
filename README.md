@@ -494,12 +494,14 @@ tree  # If you don't have tree, try 'find .' instead
 
 ## トラブル時の対処
 - **実行ファイルが見つからない**
+
 環境変数のパスが通っていない可能性
 ```bash
 export PYTHONPATH=/home/vagrant/scudo:/home/vagrant/scudo/uptane/demo:/home/vagrant/scudo/uptane:/home/vagrant/scudo/uptane/src:/home/vagrant/scudo/uptane/src/tuf;
 ```
 
 - **Uptaneデモで新しいメタデータで更新できない**
+
 Directorリポジトリで更新用のtargetファイルとして登録する更新ファイルがリセットされていない可能性
 ```bash
 # develop ターミナルにて実行
@@ -510,42 +512,11 @@ Directorリポジトリで更新用のtargetファイルとして登録する更
 ```
 
 - **ターミナルが整列しない**
+
 ターミナルのは位置はwmctrlコマンドを利用している. このコマンドは「X11（X Window System）」上で機能する（Linuxのディスプレイサーバプロトコル）. Ubuntu22.04ではデフォルトが「Wayland」のため、以下の方法で切り替えが必要.
 1. Ubuntu ログイン画面へ移動
 2. ユーザー選択
 3. 右下の歯車アイコンをクリック
 4. 「Ubuntu on Xorg」を選択してログイン
 
--------------------- ここまで 2025/10/07  nosho ----------------------------------------
-
-## Getting started
-
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
-
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
-
-## Add your files
-
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
-
-```bash
-cd existing_repo
-git remote add origin https://www.nces.i.nagoya-u.ac.jp/gitlab/autosec/scudo.git
-git branch -M main
-git push -uf origin main
-```
-
-## Clone this repository
-
-This repository includes git submodules. To clone the repository with all its submodules, use the following command:
-
-```bash
-git clone --recursive git@www.nces.i.nagoya-u.ac.jp:autosec/scudo.git
-```
-
-If you have already cloned the repository without the `--recursive` option, you can fetch the submodules using:
-
-```bash
-git submodule update --init --recursive
-```
+-------------------- ここまで 2025/10/29  nosho ----------------------------------------
