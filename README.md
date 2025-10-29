@@ -107,21 +107,74 @@ in-totoのデモ実行前に初期化をします。※run_scudo_prep.sh実行�
 ```
 
 ### 攻撃の実行
-攻撃の種類は全部で6種類。各攻撃実行前にはin-toto demoの初期化が必要。
+セミナー用の攻撃5種類, ソフトウェアサプライチェーン脅威の表に沿った攻撃6種類。各攻撃実行前にはin-toto demoの初期化が必要。
 
-#### Surreptitious Changes (意図しないコード変更を含むソフトウェアを生成)
-- 鍵流出なし
+#### セミナー用
+#### 01 ソースコードの置き換え攻撃
+Step codeのmaterialsであるソースコードを改ざんする
 ```bash
 # attackerターミナルにて実行
-attacker/attack_intoto_surreptitious_changes.sh
+attacker/attack_intoto_source_code_compromise.sh
+
+# develop ターミナルにて実行
+./run_intoto.sh --code
+```
+
+#### 02 ソースコードとメタデータの置き換え攻撃
+Step codeのmaterialsであるソースコードとLink metadataを改ざんする
+```bash
+# attackerターミナルにて実行
+attacker/attack_intoto_metadata_compromise.sh --link
+
+# develop ターミナルにて実行
+./run_intoto.sh --code
+```
+
+#### 03 ソースコードとメタデータの置き換え攻撃
+Step codeのmaterialsであるソースコードとLink metadata（鍵流出あり）を改ざんする
+```bash
+# attackerターミナルにて実行
+attacker/attack_intoto_metadata_compromise.sh --key_compromise_link
 
 # develop ターミナルにて実行
 ./run_intoto.sh
 ```
+
+#### 04 メタデータの置き換え攻撃
+Layout fileを改ざんする
+```bash
+# attackerターミナルにて実行
+attacker/attack_intoto_metadata_compromise.sh --layout
+
+# develop ターミナルにて実行
+./run_intoto.sh --code
+```
+
+#### 05 メタデータの置き換え攻撃
+Layout file (鍵流出あり) を改ざんする
+```bash
+# attackerターミナルにて実行
+attacker/attack_intoto_metadata_compromise.sh --key_compromise_layout
+
+# develop ターミナルにて実行
+./run_intoto.sh
+```
+
+#### ソフトウェアサプライチェーン脅威の表より
+※sshpasのインストールが必要：sudo apt update実行後にsudo apt install -y sshpassを実行
+#### Surreptitious Changes (意図しないコード変更を含むソフトウェアを生成)
+- 鍵流出なし
+```bash
+# attackerターミナルにて実行
+attacker/ecu01/attack_intoto_surreptitious_changes.sh
+
+# develop ターミナルにて実行
+./run_intoto.sh --code
+```
 - 鍵流出あり
 ```bash
 # attackerターミナルにて実行
-attacker/attack_intoto_surreptitious_changes.sh --key-compromise-layout
+attacker/ecu01/attack_intoto_surreptitious_changes.sh --key-compromise-layout
 
 # develop ターミナルにて実行
 ./run_intoto.sh
@@ -131,15 +184,15 @@ attacker/attack_intoto_surreptitious_changes.sh --key-compromise-layout
 - 鍵流出なし
 ```bash
 # attackerターミナルにて実行
-attacker/attack_intoto_omitted_steps.sh
+attacker/ecu01/attack_intoto_omitted_steps.sh
 
 # develop ターミナルにて実行
-./run_intoto.sh
+./run_intoto.sh --code
 ```
 - 鍵流出あり
 ```bash
 # attackerターミナルにて実行
-attacker/attack_intoto_omitted_steps.sh --key-compromise-layout
+attacker/ecu01/attack_intoto_omitted_steps.sh --key-compromise-layout
 
 # develop ターミナルにて実行
 ./run_intoto.sh
@@ -151,10 +204,10 @@ attacker/attack_intoto_omitted_steps.sh --key-compromise-layout
 ./run_intoto.sh --code
 
 # attackerターミナルにて実行
-attacker/attack_intoto_compromised_code.sh
+attacker/ecu01/attack_intoto_compromised_code.sh
 
 # develop ターミナルにて実行
-./run_intoto.sh --build --all
+./run_intoto.sh --build
 ```
 
 #### Wrong Functionary Execution (不正な関係者または環境)
@@ -163,10 +216,10 @@ attacker/attack_intoto_compromised_code.sh
 ./run_intoto.sh --code
 
 # attackerターミナルにて実行
-attacker/attack_intoto_wrong_func_execution.sh
+attacker/ecu01/attack_intoto_wrong_func_execution.sh
 
 # develop ターミナルにて実行
-./run_intoto.sh --build --all
+./run_intoto.sh --build
 ```
 
 #### Key Compromise (署名鍵の漏洩)
@@ -177,7 +230,7 @@ attacker/attack_intoto_wrong_func_execution.sh
 ./run_intoto.sh --build
 
 # attackerターミナルにて実行
-attacker/attack_intoto_key_compromise.sh --key-layout
+attacker/ecu01/attack_intoto_key_compromise.sh --key-layout
 
 # develop ターミナルにて実行
 ./run_intoto.sh --package --all
@@ -189,7 +242,7 @@ attacker/attack_intoto_key_compromise.sh --key-layout
 ./run_intoto.sh --code
 
 # attackerターミナルにて実行
-attacker/attack_intoto_key_compromise.sh --key-link
+attacker/ecu01/attack_intoto_key_compromise.sh --key-link
 
 # develop ターミナルにて実行
 ./run_intoto.sh --build --all
@@ -198,10 +251,10 @@ attacker/attack_intoto_key_compromise.sh --key-link
 #### Replaying Steps (過去の成果物や署名の再利用)
 ```bash
 # attackerターミナルにて実行
-attacker/attack_intoto_replay.sh
+attacker/ecu01/attack_intoto_replay.sh
 
 # develop ターミナルにて実行
-./run_intoto.sh
+./run_intoto.sh --code
 ```
 
 

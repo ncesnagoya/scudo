@@ -2,14 +2,14 @@
 # 実行権限：chmod +x run_intoto.sh
 
 # エラーが発生すれば処理中止
-set -e
+# set -e
 PASSWORD="vagrant"
 TARGETFILE="oem_repo/final_product/ecu01/bin/update.out"
 TARGET_NAME="update.bin"
 USER="vagrant"
 IMAGEREPO="imagerepo"
 DIRECTOR="directorrepo"
-CONTENT="update file"
+# CONTENT="update file"
 
 # 処理一覧
 processes=(--code --build --package --createfp --inspect --addartifact)
@@ -77,16 +77,23 @@ do_addartifact()
 
     # 上書きとテキスト書き込み
     > "$TARGET_PATH"
-    echo -n "$CONTENT" > "$TARGET_PATH"
+    echo -n "update file" > "$TARGET_PATH"
 
-    sftp ${USER}@${IMAGEREPO} <<EOF
-put $TARGET_PATH /home/vagrant/scudo/imagerepo/update.bin
-bye
-EOF
-    sftp ${USER}@${DIRECTOR} <<EOF
-put $TARGET_PATH /home/vagrant/scudo/director/update.bin
-bye
-EOF
+    echo "put $TARGET_PATH /home/vagrant/scudo/imagerepo/update.bin" | \
+    sftp ${USER}@${IMAGEREPO} 
+    # SSH接続不可の場合の処理
+    if [ $? -ne 0 ]; then
+        echo "${TARGET_PATH}をimageリポジトリに保存します"
+        cp $TARGET_PATH /home/vagrant/scudo/imagerepo/update.bin
+    fi
+
+    echo "put $TARGET_PATH /home/vagrant/scudo/director/update.bin" | \
+    sftp ${USER}@${DIRECTOR} 
+    # SSH接続不可の場合の処理
+    if [ $? -ne 0 ]; then
+        echo "${TARGET_PATH}をdirectorリポジトリに保存します"
+        cp $TARGET_PATH /home/vagrant/scudo/director/update.bin
+    fi
 }
 
 # 引数なしの場合 一括実行

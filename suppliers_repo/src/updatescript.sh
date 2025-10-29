@@ -4,7 +4,7 @@
 cd suppliers_repo
 
 # # 変更するファイルをバックアップする
-cp src/update.c src/update.c.bak
+# cp src/update.c src/update.c.bak
 
 # "World"を"Japan"に置換
 sed -i 's/World/Japan/g' src/update.c
