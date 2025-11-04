@@ -16,6 +16,7 @@ import sys
 import shlex
 import demo
 from xmlrpc.client import ServerProxy
+import os
 
 VAGRANT = "vagrant"
 IMAGEREPO = "imagerepo"
@@ -107,7 +108,7 @@ def open_ssh_terminal(host, session_name, terminal_title, x, y, w, h, startup_cm
         except Exception:
             pass
     # 見つからなければ警告で抜ける
-    print(f"[WARN] window '{terminal_title}' not found after waiting.")
+    # print(f"[WARN] window '{terminal_title}' not found after waiting.")
     return False
 
 
@@ -141,18 +142,64 @@ def send_command_to_tmux(host, session_name, cmd):
         subprocess.run(["ssh", "-t", host, remote])
 
 
+def get_own_window_id():
+    wid = os.environ.get("WINDOWID")
+    if wid:
+        return wid
+    try:
+        out = subprocess.check_output(["xdotool", "getwindowfocus"],
+                                      text=True).strip()
+        if out:
+            return out
+    except Exception:
+        pass
+    return None
+
+
+def window_exists(win_id):
+    try:
+        ret = subprocess.run(["xprop", "-id", win_id],
+                             stdout=subprocess.DEVNULL,
+                             stderr=subprocess.DEVNULL)
+        return ret.returncode == 0
+    except Exception:
+        return False
+
+
+def close_window_safe(win_id):
+    try:
+        subprocess.run(["xdotool", "windowclose", win_id],
+                       stdout=subprocess.DEVNULL,
+                       stderr=subprocess.DEVNULL,
+                       check=False)
+    except Exception:
+        try:
+            subprocess.run(["wmctrl", "-i", "-c", win_id],
+                           stdout=subprocess.DEVNULL,
+                           stderr=subprocess.DEVNULL,
+                           check=False)
+        except Exception:
+            pass
+
+
 def kill_terminals_by_titles(terminal_title):
     """
     ターミナルウィンドウ自体を閉じる
     """
-    try:    # wmctrlでウィンドウ一覧を取得
-        result = subprocess.run(["wmctrl", "-l"], stdout=subprocess.PIPE, text=True)
+    own_win = get_own_window_id()
+    try:
+        result = subprocess.run(["wmctrl", "-l"],
+                                stdout=subprocess.PIPE, text=True, check=True)
         for line in result.stdout.strip().split("\n"):
-            # ウィンドウタイトルは4列目以降
-            title = " ".join(line.split()[3:])
-            if terminal_title in title:
-                win_id = line.split()[0]
-                subprocess.run(["wmctrl", "-i", "-c", win_id])
+            cols = line.split()
+            if len(cols) < 4:
+                continue
+            win_id = cols[0]
+            title = " ".join(cols[3:])
+            if terminal_title.lower() in title.lower() and win_id != own_win:
+                if not window_exists(win_id):
+                    continue
+                close_window_safe(win_id)
                 print(f"[INFO] Closed terminal '{title}'")
     except Exception as e:
         print(f"[WARN] 既存ターミナル終了失敗: '{terminal_title}': {e}")
@@ -163,22 +210,35 @@ def close_tmux_session(host, session_name):
     指定したホスト上の tmux セッションを終了する
     """
     try:
+        # セッションが存在するか確認
+        result = subprocess.run(
+            ["tmux", "has-session", "-t", session_name],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        if result.returncode != 0:
+            return  # セッションが存在しない場合は何もしない
+
         if host is None:
             # ローカルでtmuxセッションをkill
             subprocess.run(
                 ["tmux", "kill-session", "-t", session_name],
-                check=True
+                check=True,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL
             )
             print(f"[LOCAL] tmuxセッション {session_name} を終了しました")
         else:
             # SSH経由でリモートのtmuxセッションをkill
             subprocess.run(
                 ["ssh", host, f"tmux kill-session -t {session_name}"],
-                check=True
+                check=True,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL
             )
             print(f"[{host}] tmuxセッション {session_name} を終了しました")
     except subprocess.CalledProcessError:
-        print(f"[WARN] {host or 'LOCAL'} のセッション {session_name} が存在しませんでした")
+        pass
 
 
 def main():
