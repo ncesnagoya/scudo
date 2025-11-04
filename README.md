@@ -4,8 +4,8 @@
 このデモでは、Scudoを使用して自動車OTA Updateにおけるソフトウェアサプライチェーンを保護します。
 
 ### 環境情報
-Virtual Box v7.0.22  
-Vagrant v2.4.1  
+Virtual Box v7.2.4  
+Vagrant v2.4.9
 Ubuntu v22.04  
 Python 3.10  
 
