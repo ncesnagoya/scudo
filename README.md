@@ -30,17 +30,17 @@ Python 3.10
 
 * [前処理](#前処理)
 * [in-toto demo](#in-toto-demo)
-    * [正常系の実行](#正常系の実行) 
+    * [in-toto正常系の実行](#in-toto正常系の実行) 
     * [in-toto demoの初期化](#in-toto-demoの初期化)
-    * [攻撃の実行](#攻撃の実行)
+    * [in-toto攻撃の実行](#in-toto攻撃の実行)
         * [1.ソースコードの置き換え攻撃](#1-ソースコードの置き換え攻撃)
         * [2.ソースコードとメタデータの置き換え攻撃](#2-ソースコードとメタデータの置き換え攻撃)
         * [3.ソースコードとメタデータの置き換え攻撃(鍵流出あり)](#3-ソースコードとメタデータの置き換え攻撃(鍵流出あり))
         * [4.メタデータの置き換え攻撃](#4-メタデータの置き換え攻撃)
         * [5.メタデータの置き換え攻撃(鍵流出あり)](#5-メタデータの置き換え攻撃(鍵流出あり))
-* [Uptene demo](#Uptene-demo)
-    * [正常系の実行](#正常系の実行) 
-    * [攻撃の実行](#攻撃の実行)
+* [Uptene demo](#uptene-demo)
+    * [Uptene正常系の実行](#uptene正常系の実行) 
+    * [Uptene攻撃の実行](#uptene攻撃の実行)
         * [Arbitrary software attack](#arbitrary-software-attack)
         * [Rollback attack](#rollback-attack)
         * [Mix-and-match attack](#mix-and-match-attack)
@@ -59,7 +59,7 @@ bash run_scudo_prep.sh
 
 in-totoは、セキュアなソフトウェアサプライチェーンの開発プロセスを実現します。
 
-###  正常系の実行
+### in-toto正常系の実行
 in-totoのデモ（正常系）を一括で実行します（実行はすべてdevelopターミナル）。
 
 ```bash
@@ -110,7 +110,7 @@ in-totoのデモ実行前に初期化をします。※run_scudo_prep.sh実行�
 ./run_intoto_prep.sh
 ```
 
-### 攻撃の実行
+### in-toto攻撃の実行
 セミナー用の攻撃5種類, ソフトウェアサプライチェーン脅威の表に沿った攻撃6種類。各攻撃実行前にはin-toto demoの初期化が必要。
 
 #### セミナー用
@@ -167,7 +167,7 @@ attacker/attack_intoto_metadata_compromise.sh --key_compromise_layout
 ## Uptene demo
 UptaneはセキュアなOTA Updateを実現します。
 
-###  正常系の実行
+### Uptene正常系の実行
 uptaneのデモ（正常系）を一括で実行します（実行はすべてdevelopターミナル）。
 
 ```bash
@@ -216,7 +216,7 @@ A~Dいずれかを実行
 ./run_uptane.sh --update_sB
 ```
 
-### 攻撃の実行
+### Uptene攻撃の実行
 攻撃の種類は全部で3種類
 
 #### Arbitrary software attack
