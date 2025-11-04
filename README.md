@@ -28,23 +28,27 @@ Python 3.10
 ### Ubuntuへのログイン方法
 ログイン画面でユーザー選択時に画面右下の歯車アイコンをクリック。「Ubuntu on Xorg」を選択し、ログインする。
 
-### VMのセットアップ（複数VM用）
-以下のスクリプトを実行すると、①VM間の鍵交換、②developVMで.ssh/config作成、③各VMの/etc/hostsの作成を実行します。
-```bash
-bash setup_vms.sh
-```
+* [前処理](#前処理)
+* [in-toto demo](#in-toto-demo)
+    * [正常系の実行](#正常系の実行) 
+    * [in-toto demoの初期化](#in-toto-demoの初期化)
+    * [攻撃の実行](#攻撃の実行)
+        * [1:ソースコードの置き換え攻撃](#1.ソースコードの置き換え攻撃)
+        * [2:ソースコードとメタデータの置き換え攻撃](#2.ソースコードとメタデータの置き換え攻撃)
+        * [3:ソースコードとメタデータの置き換え攻撃(鍵流出あり)](#3.ソースコードとメタデータの置き換え攻撃(鍵流出あり))
+        * [4:メタデータの置き換え攻撃](#4.メタデータの置き換え攻撃)
+        * [5:メタデータの置き換え攻撃(鍵流出あり)](#5.メタデータの置き換え攻撃(鍵流出あり))
+* [Uptene demo](#Uptene-demo)
+    * [正常系の実行](#正常系の実行) 
+    * [攻撃の実行](#攻撃の実行)
+        * [1:Arbitrary software attack](#arbitrary-software-attack)
+        * [2:Rollback attack](#rollback-attack)
+        * [3:Mix-and-match attack](#mix-and-match-attack)
+* [複数VM用のセットアップ手順](#複数VM用のセットアップ手順)
+* [in-totoその他の攻撃](#in-totoその他の攻撃)
+* [トラブル時の対処](#トラブル時の対処)
 
-#### 単体VMと複数VMでの実行の切り替え
-デフォルトは単体VM用となっています。
-```bash
-# 複数VM実行用に切り替え
-bash setup_vms.sh --replace_multi
-
-# 単体VM実行用に切り替え
-bash setup_vms.sh --replace_single
-```
-
-### 前処理
+## 前処理
 画面の左上部にターミナルを立ち上げ、以下のコマンドを実行します。
 ```bash
 cd scudo
@@ -130,7 +134,7 @@ attacker/attack_intoto_metadata_compromise.sh --link
 ./run_intoto.sh --code
 ```
 
-#### 3. ソースコードとメタデータの置き換え攻撃
+#### 3. ソースコードとメタデータの置き換え攻撃(鍵流出あり)
 Step codeのmaterialsであるソースコードとLink metadata（鍵流出あり）を改ざんする
 ```bash
 # attackerターミナルにて実行
@@ -150,7 +154,7 @@ attacker/attack_intoto_metadata_compromise.sh --layout
 ./run_intoto.sh --code
 ```
 
-#### 5. メタデータの置き換え攻撃
+#### 5. メタデータの置き換え攻撃(鍵流出あり)
 Layout file (鍵流出あり) を改ざんする
 ```bash
 # attackerターミナルにて実行
@@ -159,108 +163,6 @@ attacker/attack_intoto_metadata_compromise.sh --key_compromise_layout
 # develop ターミナルにて実行
 ./run_intoto.sh
 ```
-
-#### ソフトウェアサプライチェーン脅威の表より
-※ sshpasのインストールが必要
-```bash
-sudo apt update
-sudo apt install -y sshpass
-```
-#### Surreptitious Changes (意図しないコード変更を含むソフトウェアを生成)
-- 鍵流出なし
-```bash
-# attackerターミナルにて実行
-attacker/ecu01/attack_intoto_surreptitious_changes.sh
-
-# develop ターミナルにて実行
-./run_intoto.sh --code
-```
-- 鍵流出あり
-```bash
-# attackerターミナルにて実行
-attacker/ecu01/attack_intoto_surreptitious_changes.sh --key-compromise-layout
-
-# develop ターミナルにて実行
-./run_intoto.sh
-```
-
-#### Omitted Steps (作業の省略)
-- 鍵流出なし
-```bash
-# attackerターミナルにて実行
-attacker/ecu01/attack_intoto_omitted_steps.sh
-
-# develop ターミナルにて実行
-./run_intoto.sh --code
-```
-- 鍵流出あり
-```bash
-# attackerターミナルにて実行
-attacker/ecu01/attack_intoto_omitted_steps.sh --key-compromise-layout
-
-# develop ターミナルにて実行
-./run_intoto.sh
-```
-
-#### Compromised Source Code (ソースコードあるいはソースコードのリポジトリ汚染)
-```bash
-# develop ターミナルにて実行
-./run_intoto.sh --code
-
-# attackerターミナルにて実行
-attacker/ecu01/attack_intoto_compromised_code.sh
-
-# develop ターミナルにて実行
-./run_intoto.sh --build
-```
-
-#### Wrong Functionary Execution (不正な関係者または環境)
-```bash
-# develop ターミナルにて実行
-./run_intoto.sh --code
-
-# attackerターミナルにて実行
-attacker/ecu01/attack_intoto_wrong_func_execution.sh
-
-# develop ターミナルにて実行
-./run_intoto.sh --build
-```
-
-#### Key Compromise (署名鍵の漏洩)
-- Layout fileの鍵が流出
-```bash
-# develop ターミナルにて実行
-./run_intoto.sh --code
-./run_intoto.sh --build
-
-# attackerターミナルにて実行
-attacker/ecu01/attack_intoto_key_compromise.sh --key-layout
-
-# develop ターミナルにて実行
-./run_intoto.sh --package --all
-```
-
-- Step code の鍵が流出
-```bash
-# develop ターミナルにて実行
-./run_intoto.sh --code
-
-# attackerターミナルにて実行
-attacker/ecu01/attack_intoto_key_compromise.sh --key-link
-
-# develop ターミナルにて実行
-./run_intoto.sh --build --all
-```
-
-#### Replaying Steps (過去の成果物や署名の再利用)
-```bash
-# attackerターミナルにて実行
-attacker/ecu01/attack_intoto_replay.sh
-
-# develop ターミナルにて実行
-./run_intoto.sh --code
-```
-
 
 ## Uptene demo
 UptaneはセキュアなOTA Updateを実現します。
@@ -449,7 +351,7 @@ PrimaryECUの更新
 デモを終了し、ターミナルを削除する
 ```bash
 # develop ターミナルにて実行
-./run_uptane_prep.sh --clean
+./run_scudo_prep.sh --uptane_clean
 ```
 
 ## ディレクトリ構成
@@ -492,6 +394,125 @@ tree  # If you don't have tree, try 'find .' instead
 ```
 *Note: デモで主に利用するディレクトリツリー
 
+## 複数VM用のセットアップ手順
+### VMのセットアップ（複数VM用）
+以下のスクリプトを実行すると、①VM間の鍵交換、②developVMで.ssh/config作成、③各VMの/etc/hostsの作成を実行します。
+```bash
+bash setup_vms.sh
+```
+
+#### 単体VMと複数VMでの実行の切り替え
+デフォルトは単体VM用となっています。
+```bash
+# 複数VM実行用に切り替え
+bash setup_vms.sh --replace_multi
+
+# 単体VM実行用に切り替え
+bash setup_vms.sh --replace_single
+```
+
+## in-totoその他の攻撃
+### ソフトウェアサプライチェーン脅威の表より
+※ sshpasのインストールが必要
+```bash
+sudo apt update
+sudo apt install -y sshpass
+```
+#### Surreptitious Changes (意図しないコード変更を含むソフトウェアを生成)
+- 鍵流出なし
+```bash
+# attackerターミナルにて実行
+attacker/ecu01/attack_intoto_surreptitious_changes.sh
+
+# develop ターミナルにて実行
+./run_intoto.sh --code
+```
+- 鍵流出あり
+```bash
+# attackerターミナルにて実行
+attacker/ecu01/attack_intoto_surreptitious_changes.sh --key-compromise-layout
+
+# develop ターミナルにて実行
+./run_intoto.sh
+```
+
+#### Omitted Steps (作業の省略)
+- 鍵流出なし
+```bash
+# attackerターミナルにて実行
+attacker/ecu01/attack_intoto_omitted_steps.sh
+
+# develop ターミナルにて実行
+./run_intoto.sh --code
+```
+- 鍵流出あり
+```bash
+# attackerターミナルにて実行
+attacker/ecu01/attack_intoto_omitted_steps.sh --key-compromise-layout
+
+# develop ターミナルにて実行
+./run_intoto.sh
+```
+
+#### Compromised Source Code (ソースコードあるいはソースコードのリポジトリ汚染)
+```bash
+# develop ターミナルにて実行
+./run_intoto.sh --code
+
+# attackerターミナルにて実行
+attacker/ecu01/attack_intoto_compromised_code.sh
+
+# develop ターミナルにて実行
+./run_intoto.sh --build
+```
+
+#### Wrong Functionary Execution (不正な関係者または環境)
+```bash
+# develop ターミナルにて実行
+./run_intoto.sh --code
+
+# attackerターミナルにて実行
+attacker/ecu01/attack_intoto_wrong_func_execution.sh
+
+# develop ターミナルにて実行
+./run_intoto.sh --build
+```
+
+#### Key Compromise (署名鍵の漏洩)
+- Layout fileの鍵が流出
+```bash
+# develop ターミナルにて実行
+./run_intoto.sh --code
+./run_intoto.sh --build
+
+# attackerターミナルにて実行
+attacker/ecu01/attack_intoto_key_compromise.sh --key-layout
+
+# develop ターミナルにて実行
+./run_intoto.sh --package --all
+```
+
+- Step code の鍵が流出
+```bash
+# develop ターミナルにて実行
+./run_intoto.sh --code
+
+# attackerターミナルにて実行
+attacker/ecu01/attack_intoto_key_compromise.sh --key-link
+
+# develop ターミナルにて実行
+./run_intoto.sh --build --all
+```
+
+#### Replaying Steps (過去の成果物や署名の再利用)
+```bash
+# attackerターミナルにて実行
+attacker/ecu01/attack_intoto_replay.sh
+
+# develop ターミナルにて実行
+./run_intoto.sh --code
+```
+
 ## トラブル時の対処
 - **実行ファイルが見つからない**
 
@@ -519,4 +540,3 @@ Directorリポジトリで更新用のtargetファイルとして登録する更
 3. 右下の歯車アイコンをクリック
 4. 「Ubuntu on Xorg」を選択してログイン
 
--------------------- ここまで 2025/10/29  nosho ----------------------------------------
