@@ -30,7 +30,7 @@ exec_command() {
 
     if [ "$target_host" = "local" ]; then
         for cmd in "${commands[@]}"; do
-            eval "$cmd"
+            eval "$cmd" >/dev/null 2>&1 || echo "[WARN] コマンド失敗: $cmd"
         done
     else
         echo ">>> SSH available: executing on ${target_host}"

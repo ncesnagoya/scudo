@@ -38,6 +38,7 @@ Python 3.10
         * [3.ソースコードとメタデータの置き換え攻撃(鍵流出あり)](#3-ソースコードとメタデータの置き換え攻撃(鍵流出あり))
         * [4.メタデータの置き換え攻撃](#4-メタデータの置き換え攻撃)
         * [5.メタデータの置き換え攻撃(鍵流出あり)](#5-メタデータの置き換え攻撃(鍵流出あり))
+    * [補足.in-totoをメインで実行する場合](#補足.in-totoをメインで実行する場合)
 * [Uptene demo](#uptene-demo)
     * [Uptene正常系の実行](#uptene正常系の実行) 
     * [Uptene攻撃の実行](#uptene攻撃の実行)
@@ -67,6 +68,7 @@ in-totoのデモ（正常系）を一括で実行します（実行はすべてd
 ```
 
 #### 個別に実行する場合
+
 1. Stepを実行
 ```bash
 # Step(code, build, package)を全て実行
@@ -84,7 +86,7 @@ in-totoのデモ（正常系）を一括で実行します（実行はすべてd
 ./run_intoto.sh --package
 ```
 
-2. final products を作成
+2. final product を作成
 ```bash
 ./run_intoto.sh --createfp
 ```
@@ -107,7 +109,7 @@ in-totoのデモ実行前に初期化をします。※run_scudo_prep.sh実行�
 
 ```bash
 # develop ターミナルにて実行
-./run_intoto_prep.sh
+./run_intoto_prep.sh --delete
 ```
 
 ### in-toto攻撃の実行
@@ -162,6 +164,46 @@ attacker/attack_intoto_metadata_compromise.sh --key_compromise_layout
 
 # develop ターミナルにて実行
 ./run_intoto.sh
+```
+
+## 補足.in-totoをメインで実行する場合
+ターミナル立ち上げ, 初期化の実行.  以下のコマンドを実行すると、in-toto用ターミナル2つ, Uptane用ターミナル1つ, attacker用ターミナル1つが立ち上がり、初期化を実行します.
+```bash
+./run_intoto_prep.sh
+```
+
+### デモの実行手順
+1. ターミナル名「supplyer02」にて以下のコマンドを実行. Step code, Step buildを実行.
+```bash
+# Step code を実行
+./run_intoto.sh --code
+
+# Step build を実行
+./run_intoto.sh --build
+```
+
+2. ターミナル名「supplyer01」にて以下のコマンドを実行. Step package, final products作成を実行.
+```bash
+# Step package を実行
+./run_intoto.sh --package
+
+# final products を作成
+./run_intoto.sh --createfp
+```
+
+3. ターミナル名「uptane」にて以下のコマンドを実行. inspectionを実行し, artifactをUptaneリポジトリに格納.
+```bash
+# Inspection を実行
+./run_intoto.sh --inspect
+
+# 更新ファイルをUptaneリポジトリに格納
+./run_intoto.sh --addartifact
+```
+
+4. ターミナル名「uptane」にてコマンドを実行. Uptaneリポジトリの起動.Uptaneデモの操作は以下「Uptane demo」以降を参照し、実行ターミナルから実行する.
+```bash
+# uptaneリポジトリの起動
+./run_intoto_prep.sh --start_u
 ```
 
 ## Uptene demo

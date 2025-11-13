@@ -32,10 +32,10 @@ VEHICLE = "vehicle"
 MULTI_ALL_WINDOWS = [
     ("timeserver", None, "timeserver", 0, 700, 400, 300,
      "cd ~/scudo && python3 timeserver/run_timeserver.py"),
-    (IMAGEREPO, f"{VAGRANT}@{IMAGEREPO}", IMAGEREPO, 650, 600, 550, 530,
-     "cd ~/scudo && python3 imagerepo/run_image_repo.py -i"),
     (DIRECTOR, f"{VAGRANT}@{DIRECTOR}repo", DIRECTOR, 650, 0, 550, 530,
      "cd ~/scudo && python3 director/run_director_repo.py -i"),
+    (IMAGEREPO, f"{VAGRANT}@{IMAGEREPO}", IMAGEREPO, 650, 600, 550, 530,
+     "cd ~/scudo && python3 imagerepo/run_image_repo.py -i"),
     (PRIMARY, f"{VAGRANT}@{VEHICLE}", PRIMARY, 1200, 0, 800, 530,
      "cd ~/scudo"),
     (SECONDARY_B, f"{VAGRANT}@{VEHICLE}", SECONDARY_B, 1200, 600, 800, 530,
@@ -49,10 +49,10 @@ MULTI_ALL_WINDOWS = [
 SINGLE_ALL_WINDOWS = [
     ("timeserver", None, "timeserver", 0, 700, 400, 300,
      "cd ~/scudo && python3 timeserver/run_timeserver.py"),
-    (IMAGEREPO, None, IMAGEREPO, 650, 600, 550, 530,
-     "cd ~/scudo && python3 imagerepo/run_image_repo.py -i"),
     (DIRECTOR, None, DIRECTOR, 650, 0, 550, 530,
      "cd ~/scudo && python3 director/run_director_repo.py -i"),
+    (IMAGEREPO, None, IMAGEREPO, 650, 600, 550, 530,
+     "cd ~/scudo && python3 imagerepo/run_image_repo.py -i"),
     (PRIMARY, None, PRIMARY, 1200, 0, 800, 530, "cd ~/scudo"),
     (SECONDARY_B, None, SECONDARY_B, 1200, 600, 800, 530, "cd ~/scudo"),
     (SECONDARY_A, None, SECONDARY_A, 1200, 600, 800, 530, "cd ~/scudo"),
@@ -188,14 +188,22 @@ def kill_terminals_by_titles(terminal_title):
     """
     own_win = get_own_window_id()
     try:
-        result = subprocess.run(["wmctrl", "-l"],
+        result = subprocess.run(["wmctrl", "-lx"],
                                 stdout=subprocess.PIPE, text=True, check=True)
         for line in result.stdout.strip().split("\n"):
-            cols = line.split()
-            if len(cols) < 4:
+            cols = line.split(None, 4)
+            if len(cols) < 5:
                 continue
             win_id = cols[0]
-            title = " ".join(cols[3:])
+            win_class = cols[2].lower()
+            title = cols[4].strip()
+
+            # ターミナルウィンドウのみに限定
+            if not any(term in win_class for term in [
+                "gnome-terminal", "x-terminal-emulator", "tilix", "konsole", "xfce4-terminal"
+            ]):
+                continue
+
             if terminal_title.lower() in title.lower() and win_id != own_win:
                 if not window_exists(win_id):
                     continue

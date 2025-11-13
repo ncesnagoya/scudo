@@ -24,7 +24,7 @@ if [ $# -eq 0 ]; then
 
     # in-toto初期化
     echo ">>>  in-totoの初期化"
-    ./run_intoto_prep.sh
+    ./run_intoto_prep.sh --delete
 
     exit 0
 fi

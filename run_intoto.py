@@ -14,11 +14,27 @@ import shlex
 import subprocess
 import argparse
 from shutil import rmtree, copyfile, copytree
+import run_uptane
+import time
 
 NO_PROMPT = False
 LAYOUT_PATH = "create_layout.py"
 LAYOUT = "../owner_ecu01/root.layout"
 VERIFICATION_KEY = ["../owner_ecu01/ecu01.pub"]
+SUPPLY01 = "supplyer01"
+SUPPLY02 = "supplyer02"
+VAGRANT = "vagrant"
+ATTACKER = "attacker"
+UPTANE = "uptane"
+
+# (タイトル, SSHホスト, tmuxセッション名, x, y, width, height, 初期コマンド)
+ALL_WINDOWS = [
+    (UPTANE, None, UPTANE, 1200, 0, 750, 1000,
+     "cd ~/scudo && ./start_uptane.sh"),
+    (SUPPLY01, None, SUPPLY01, 610, 0, 610, 620, "cd ~/scudo"),
+    (SUPPLY02, None, SUPPLY02, 0, 0, 610, 620, "cd ~/scudo"),
+    (ATTACKER, None, ATTACKER, 0, 680, 610, 450, "cd ~/scudo"),
+]
 
 
 def supply_chain():
@@ -166,6 +182,10 @@ def main():
                         action="store_true")
     parser.add_argument("-l", "--layout",
                         help="create layout script")
+    parser.add_argument("-o", "--open_t", action="store_true",
+                        help="Clean and initialize the environment.")
+    parser.add_argument("--close", action="store_true",
+                        help="Clean and initialize the environment.")
     args = parser.parse_args()
 
     if args.layout:
@@ -200,14 +220,6 @@ def main():
             "bin/update.out",
             "obj/update.o",
             "../oem_repo/final_product_ecu01",
-            # "final_product/owner.pub",
-            # "final_product/package.e5619639.link",
-            # "final_product/build.be06db20.link",
-            # "final_product/root.layout",
-            # "final_product/update.tar.gz",
-            # "final_product/bin",
-            # "final_product/oss_lib",
-            # "final_product/devil",
             ]
 
         for path in files_to_delete:
@@ -218,6 +230,33 @@ def main():
 
         os.chdir("..")    # scudo dirまで移動
         print(os.getcwd())
+        sys.exit(0)
+
+    if args.close:
+        # 1. 初期化（開いているセッション終了と不要なターミナル削除）
+        for terminal_title, host, session_name, x, y, w, h, cmds in ALL_WINDOWS:
+            run_uptane.close_tmux_session(host, session_name)
+            run_uptane.kill_terminals_by_titles(terminal_title)
+        sys.exit(0)
+
+    if args.open_t:
+        # 2. ターミナルを開き SSH 接続 + tmux セッション作成
+        for terminal_title, host, session_name, x, y, w, h, cmds in ALL_WINDOWS:
+            run_uptane.open_ssh_terminal(
+                host, session_name, terminal_title, x, y, w, h, startup_cmd=cmds)
+
+        # 3. 各セッションが確実に作られていることを保証（wait + ensure）
+        time.sleep(2)
+        for terminal_title, host, session, *_ in ALL_WINDOWS:
+            run_uptane.ensure_tmux_session(host, session)
+
+        # 4.ターミナル準備SSH接続
+        for terminal_title, host, session_name, x, y, w, h, cmds in ALL_WINDOWS:
+            run_uptane.send_command_to_tmux(host, session_name, cmds)
+            print(f"[{terminal_title}] を立ち上げ {cmds} を実行しました")
+            # 少し待つ（SSH 接続が確立するまで）
+            time.sleep(5)
+
         sys.exit(0)
 
     if args.no_prompt:

@@ -72,10 +72,11 @@ Usage:
   --update_sB: Secondary B update (SSH/local)
   --delivering_imagerepo: Delivering from ImageRepo(SSH/local)
   --delivering_director: Delivering from DirectorRepo(SSH/local)
-  --delivering_A: Delivering from ImageRepo and DirectorRepo(SSH/local)
-  --delivering_B: Delivering from ImageRepo and DirectorRepo(SSH/local)
-  --delivering_C: Delivering from ImageRepo and DirectorRepo(SSH/local)
-  --delivering_D: Delivering from ImageRepo and DirectorRepo(SSH/local)
+  --deliveringA: Delivering from ImageRepo and DirectorRepo(SSH/local)
+  --deliveringB: Delivering from ImageRepo and DirectorRepo(SSH/local)
+  --deliveringC_imagerepo: Delivering for secondaryA and B from ImageRepo (SSH/local)
+  --deliveringC_director: Delivering for secondaryA and B from DirectorRepo (SSH/local)
+  --deliveringD: Delivering from ImageRepo and DirectorRepo(SSH/local)
 USAGE
 }
 
