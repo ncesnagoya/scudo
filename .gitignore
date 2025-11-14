@@ -1,0 +1,45 @@
+*.egg-info
+
+__pycache__/
+.pytest_cache/
+.vscode/
+.github
+
+.link
+*.layout
+.coverage
+test/report.html
+
+log/*.log
+suppliers_repo/layout_file/root.layout
+oem_repo/final_product/ecu01
+# develop_repository/
+*.link
+
+test/log/
+
+data.json
+*.log
+imagerepo/metadata
+imagerepo/metadata.staged
+imagerepo/targets
+director/111
+director/112
+director/113
+director/democar
+primary/temp_*
+secondary/temp_*
+
+# */final_product/
+# in-toto/develop_repository/
+# in-toto/final_product/
+
+# scudo_demo用.gitignore
+# in_toto/
+# suppliers_repo/
+# imagerepo/
+# director/
+
+*/*.pkl
+*/update.bin
+firrmware.img

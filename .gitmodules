@@ -1,0 +1,8 @@
+[submodule "in_toto"]
+	path = in_toto
+	url = https://github.com/ncesnagoya/in-toto.git
+	branch = scudo_intoto
+[submodule "uptane"]
+	path = uptane
+	url = https://github.com/ncesnagoya/obsolete-reference-implementation.git
+	branch = scudo_new_uptane
