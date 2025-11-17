@@ -41,3 +41,6 @@ secondary/temp_*
 # director/
 
 */*.pkl
+*/update.bin
+!oem_repo/update.bin
+firrmware.img
