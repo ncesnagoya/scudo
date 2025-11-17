@@ -41,5 +41,3 @@ secondary/temp_*
 # director/
 
 */*.pkl
-*/update.bin
-firrmware.img
