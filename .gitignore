@@ -42,4 +42,5 @@ secondary/temp_*
 
 */*.pkl
 */update.bin
+!oem_repo/update.bin
 firrmware.img
