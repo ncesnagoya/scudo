@@ -26,14 +26,17 @@ SUPPLY02 = "supplyer02"
 VAGRANT = "vagrant"
 ATTACKER = "attacker"
 UPTANE = "uptane"
+CLIENT = "client"
 
 # (タイトル, SSHホスト, tmuxセッション名, x, y, width, height, 初期コマンド)
+# 2026.04.24 nosho in-totoセミナー用にターミナルの構成変更
 ALL_WINDOWS = [
-    (UPTANE, None, UPTANE, 1200, 0, 750, 1000,
-     "cd ~/scudo && ./start_uptane.sh"),
-    (SUPPLY01, None, SUPPLY01, 610, 0, 610, 620, "cd ~/scudo"),
-    (SUPPLY02, None, SUPPLY02, 0, 0, 610, 620, "cd ~/scudo"),
-    (ATTACKER, None, ATTACKER, 0, 680, 610, 450, "cd ~/scudo"),
+    # (UPTANE, None, UPTANE, 1200, 0, 750, 1000,
+    #  "cd ~/scudo && ./start_uptane.sh"),
+    # (SUPPLY01, None, SUPPLY01, 610, 0, 610, 620, "cd ~/scudo"),
+    # (SUPPLY02, None, SUPPLY02, 0, 0, 610, 620, "cd ~/scudo"),
+    (CLIENT, None, CLIENT, 950, 0, 980, 560, "cd ~/scudo"),
+    (ATTACKER, None, ATTACKER, 950, 680, 980, 500, "cd ~/scudo"),
 ]
 
 
